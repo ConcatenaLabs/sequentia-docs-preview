@@ -114,7 +114,7 @@ Simplifies the <a href="/resources/whitepaper/">whitepaper</a>, section i and Pr
 <p>The wallet chooses the way and shows you, before you sign, exactly what you give, what you get and what you pay.</p>
 <p>An on-chain trade against bitcoin can take an hour or more on the testnet, because Bitcoin testnet4 blocks are irregular. The wallet’s <strong>Your trades</strong> list shows each trade until it is settled.</p>
 <h2 id="when-it-arrives-and-when-it-is-final">When it arrives, and when it is final</h2>
-<p>Two moments matter. First, what you bought <strong>arrives</strong>: your wallet shows it. Then it becomes <strong>final</strong>: no one can take it back, not even the other party.</p>
+<p>Two moments matter. First, what you bought <strong>arrives</strong>: your wallet shows it. Then it becomes <strong>final</strong>: no one can take it back, not even the other party. For an asset on Arca there is a step in between, explained in the table.</p>
 <table>
 <thead>
 <tr>
@@ -127,32 +127,32 @@ Simplifies the <a href="/resources/whitepaper/">whitepaper</a>, section i and Pr
 <tr>
 <td>An asset, from an on-chain trade against another asset</td>
 <td>With the next Sequentia block, up to about a minute</td>
-<td>When that block is <a href="/lightpaper/finality/">final</a>, about 25 seconds after it is proposed</td>
+<td>About 20 seconds after it arrives, when its block is <a href="/lightpaper/finality/">final</a></td>
 </tr>
 <tr>
 <td>An asset on Arca</td>
 <td>In seconds</td>
-<td>When the round that settles it is in a final block, usually a few minutes later</td>
+<td>In practice, on arrival: only the operator and the sender acting together could undo it, and the operator would lose its <a href="/build/ark-arca/">bond</a>. Once your wallet has settled it in a round, not even they can. That takes a few minutes with the wallet open</td>
 </tr>
 <tr>
 <td>An asset bought with on-chain bitcoin</td>
 <td>A minute or two after Bitcoin confirms your payment, usually within 20 minutes of paying</td>
-<td>When the Sequentia block that releases it is final</td>
+<td>About 20 seconds after it arrives, when the Sequentia block that releases it is final</td>
 </tr>
 <tr>
 <td>Bitcoin over Lightning</td>
 <td>In seconds</td>
-<td>As soon as the payment completes</td>
+<td>On arrival, in seconds: as soon as the payment completes</td>
 </tr>
 <tr>
 <td>Bitcoin on its own blockchain</td>
-<td>When Bitcoin confirms the payment</td>
-<td>After as many confirmations as you would ask of any bitcoin payment of that size</td>
+<td>When Bitcoin confirms the payment, about 10 minutes on average</td>
+<td>After as many confirmations as you would ask for that amount: about 10 minutes each, so about an hour for 6</td>
 </tr>
 <tr>
 <td>Your own asset back, because the buyer never paid</td>
 <td>About two hours after it was locked</td>
-<td>When the Sequentia block that returns it is final</td>
+<td>About 20 seconds after it comes back, when its block is final</td>
 </tr>
 </tbody>
 </table>
