@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-bguv2lll"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>SeqDEX Perpetuals: cross-margined perpetual futures | Sequentia</title><link rel="canonical" href="https://docs.sequentia.io/specs/seqdex-perpetuals/"/><link rel="sitemap" href="/sitemap-index.xml"/><link rel="shortcut icon" href="/favicon.png" type="image/png"/><meta name="generator" content="Astro v5.1.1"/><meta name="generator" content="Starlight v0.30.3"/><meta property="og:title" content="SeqDEX Perpetuals: cross-margined perpetual futures"/><meta property="og:type" content="article"/><meta property="og:url" content="https://docs.sequentia.io/specs/seqdex-perpetuals/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Normative specification of SeqDEX Perpetuals (seqdex/perp) over Arca VTXOs, Simplicity 0xbe cross-margin and unbounded-contest covenants, 5-of-7 Format-3 bonded price oracles across 25 synthetic markets, and bridge-free Layer-1 Bitcoin Taproot collateral vaults."/><meta property="og:site_name" content="Sequentia"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Normative specification of SeqDEX Perpetuals (seqdex/perp) over Arca VTXOs, Simplicity 0xbe cross-margin and unbounded-contest covenants, 5-of-7 Format-3 bonded price oracles across 25 synthetic markets, and bridge-free Layer-1 Bitcoin Taproot collateral vaults."/><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg> <svg aria-hidden="true" class="dark astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg> <svg aria-hidden="true" class="auto astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> </template><link rel="stylesheet" href="/_astro/index.DJrfU8WZ.css"><script type="module" src="/_astro/page.7qqag-5g.js"></script></head> <body class="astro-bguv2lll"> <a href="#_top" class="astro-7q3lir66">Skip to content</a>  <div class="page sl-flex astro-vrdttmbt"> <header class="header astro-vrdttmbt"><div class="header sl-flex astro-kmkmnagf"> <div class="title-wrapper sl-flex astro-kmkmnagf"> <a href="/" class="site-title sl-flex astro-m46x6ez3">  <img class="astro-m46x6ez3" alt src="/_astro/sequentia-mark.sNVYZzmJ.png" width="512" height="512">  <span class="astro-m46x6ez3"> Sequentia </span> </a>  </div> <div class="sl-flex astro-kmkmnagf"> <site-search class="astro-kmkmnagf astro-v37mnknz" data-translations="{&#34;placeholder&#34;:&#34;Search&#34;}"> <button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" class="astro-v37mnknz"> <svg aria-hidden="true" class="astro-v37mnknz astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>  <span class="sl-hidden md:sl-block astro-v37mnknz" aria-hidden="true">Search</span> <kbd class="sl-hidden md:sl-flex astro-v37mnknz" style="display: none;"> <kbd class="astro-v37mnknz">Ctrl</kbd><kbd class="astro-v37mnknz">K</kbd> </kbd> </button> <dialog style="padding:0" aria-label="Search" class="astro-v37mnknz"> <div class="dialog-frame sl-flex astro-v37mnknz">  <button data-close-modal class="sl-flex md:sl-hidden astro-v37mnknz"> Cancel </button> <div class="search-container astro-v37mnknz"> <div id="starlight__search" class="astro-v37mnknz"></div> </div> </div> </dialog> </site-search>  <script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script> <script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.BlxxapDX.js"></script>   </div> <div class="sl-hidden md:sl-flex right-group astro-kmkmnagf"> <div class="sl-flex social-icons astro-kmkmnagf"> <a href="https://github.com/ConcatenaLabs" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">GitHub</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg> </a><a href="https://t.me/sequentia_official" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Telegram</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M22.265 2.428a2.048 2.048 0 0 0-2.078-.324L2.266 9.339a2.043 2.043 0 0 0 .104 3.818l3.625 1.261 2.02 6.682a.998.998 0 0 0 .119.252c.008.012.019.02.027.033a.988.988 0 0 0 .211.215.972.972 0 0 0 .07.05.986.986 0 0 0 .31.136l.013.001.006.003a1.022 1.022 0 0 0 .203.02l.018-.003a.993.993 0 0 0 .301-.052c.023-.008.042-.02.064-.03a.993.993 0 0 0 .205-.114 250.76 250.76 0 0 1 .152-.129l2.702-2.983 4.03 3.122a2.023 2.023 0 0 0 1.241.427 2.054 2.054 0 0 0 2.008-1.633l3.263-16.017a2.03 2.03 0 0 0-.693-1.97ZM9.37 14.736a.994.994 0 0 0-.272.506l-.31 1.504-.784-2.593 4.065-2.117Zm8.302 5.304-4.763-3.69a1.001 1.001 0 0 0-1.353.12l-.866.955.306-1.487 7.083-7.083a1 1 0 0 0-1.169-1.593L6.745 12.554 3.02 11.191 20.999 4Z"/></svg> </a><a href="https://discord.gg/VcWpRFBq6j" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Discord</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.26 20.26 0 0 0 .11 18.09l.02.02a19.9 19.9 0 0 0 6.04 3.03l.04-.02a14.24 14.24 0 0 0 1.23-2.03.08.08 0 0 0-.05-.07 13.1 13.1 0 0 1-1.9-.92.08.08 0 0 1 .02-.1 10.2 10.2 0 0 0 .41-.31h.04a14.2 14.2 0 0 0 12.1 0l.04.01a9.63 9.63 0 0 0 .4.32.08.08 0 0 1-.03.1 12.29 12.29 0 0 1-1.9.91.08.08 0 0 0-.02.1 15.97 15.97 0 0 0 1.27 2.01h.04a19.84 19.84 0 0 0 6.03-3.05v-.03a20.12 20.12 0 0 0-3.57-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.22 0 2.18 1.1 2.16 2.42 0 1.34-.94 2.42-2.16 2.42Z"/></svg> </a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg>  <select value="auto" autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">Dark</option><option value="light" class="astro-4yphtoen">Light</option><option value="auto" selected class="astro-4yphtoen">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> <script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div> </div> </header> <nav class="sidebar astro-vrdttmbt" aria-label="Main"> <starlight-menu-button class="astro-jif73yzw"> <button aria-expanded="false" aria-label="Menu" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg>  </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-vrdttmbt"> <div class="sidebar-content sl-flex astro-vrdttmbt"> <sl-sidebar-state-persist data-hash="1lmsj2v" class="astro-kku4brbg"> <script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>  <ul class="top-level astro-3ii7xxms"> <li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="0"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Start here</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Documentation index</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/start/what-is-sequentia" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">What is Sequentia</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/start/try-it" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Try it in five minutes</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/start/whats-live" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Applications</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="1"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">The Bitcoin wallet</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/wallet/one-wallet-every-asset" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">One wallet, every asset</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/wallet/instant-bitcoin" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Instant bitcoin: Ark and Lightning</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/wallet/swap-btc-for-any-asset" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Swap BTC for any asset</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/wallet/get-a-wallet" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Get a wallet</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="2"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Why Sequentia</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/why/the-end-of-gas-tokens" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">The end of gas tokens</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/why/stablecoins" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">A better home for stablecoins</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/why/finance-on-bitcoin" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Finance on Bitcoin</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/why/for-issuers" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">For issuers: compliance by consensus</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/why/sequentia-vs-the-rest" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Sequentia vs the rest</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/why/for-bitcoiners" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Why bitcoiners should care</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="3"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Lightpaper: how it works</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/lightpaper/overview" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">The lightpaper in one page</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/bitcoin-to-the-core" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Bitcoin to the core</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/open-fee-market" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">The open fee market</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/staking" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Staking without inflation</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/bitcoin-anchoring" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Bitcoin anchoring</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/finality" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Final in seconds</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/staying-live" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Never stuck</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/lean-blocks" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Lean blocks</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/checkpoints" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Checkpoints</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/lightpaper/parameters" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Parameters at a glance</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="4"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Protocol specifications</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/specs/overview" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Specifications index</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/specs/core-consensus-and-fees" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Sequentia Core: consensus, anchoring and fee market</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/specs/bitcoin-payment-proofs" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Bitcoin payment proofs (0xe5 to 0xe7)</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/arca/covenant-trees-and-batches" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Arca: covenant trees, accumulators and batches</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/arca/forfeits-bonds-and-swaps" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Arca: connector assets, bonds and swaps</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/seqln/multi-asset-channels-and-routing" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">SeqLN: multi-asset BOLT extensions and routing</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/seqln/anchor-finality-and-hosted-lsp" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">SeqLN: anchor finality, hosted channels and swaps</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/specs/supervised-assets" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Asset contracts and supervised assets</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/specs/openamp-and-opendamp" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Regulated assets: OpenAMP and OpenDAMP</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/specs/levo" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Levo: covenant token sales</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/swk/light-client-and-paylock" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">SWK: dual-chain wallet kit and PayLock</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/swk/simplicity-covenants-and-templates" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Simplicity descriptors and SeqDEX covenants</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/specs/seqdex-perpetuals" aria-current="page" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">SeqDEX Perpetuals: cross-margined perpetual futures</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="5"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Build and run</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/build/run-a-node" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Run a node</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/commands-and-options" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Commands and options</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/stake-and-pools" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Stake and pools</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/settlement-policy" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">When to treat a payment as settled</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/issue-an-asset" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Issue an asset</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/swaps-and-seqdex" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Swaps and SeqDEX</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/lightning-seqln" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Lightning: SeqLN</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/ark-arca" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Ark: Arca</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/contracts-simplicity" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Contracts: Simplicity</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/build/repositories" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Repositories</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="6"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Resources</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/resources/whitepaper" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Whitepaper</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/resources/seqdex-whitepaper" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">SeqDEX protocol whitepaper</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/resources/roadmap" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Status and roadmap</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/resources/faq" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">FAQ</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/resources/glossary" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Glossary</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/resources/community" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Community</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/onepager" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Sequentia in one page</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/resources/disclaimer" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Disclaimer</span>  </a> </li> </ul>  </details> </li> </ul>   <script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-wu23bvmt"> <div class="sl-flex social-icons astro-wu23bvmt"> <a href="https://github.com/ConcatenaLabs" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">GitHub</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg> </a><a href="https://t.me/sequentia_official" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Telegram</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M22.265 2.428a2.048 2.048 0 0 0-2.078-.324L2.266 9.339a2.043 2.043 0 0 0 .104 3.818l3.625 1.261 2.02 6.682a.998.998 0 0 0 .119.252c.008.012.019.02.027.033a.988.988 0 0 0 .211.215.972.972 0 0 0 .07.05.986.986 0 0 0 .31.136l.013.001.006.003a1.022 1.022 0 0 0 .203.02l.018-.003a.993.993 0 0 0 .301-.052c.023-.008.042-.02.064-.03a.993.993 0 0 0 .205-.114 250.76 250.76 0 0 1 .152-.129l2.702-2.983 4.03 3.122a2.023 2.023 0 0 0 1.241.427 2.054 2.054 0 0 0 2.008-1.633l3.263-16.017a2.03 2.03 0 0 0-.693-1.97ZM9.37 14.736a.994.994 0 0 0-.272.506l-.31 1.504-.784-2.593 4.065-2.117Zm8.302 5.304-4.763-3.69a1.001 1.001 0 0 0-1.353.12l-.866.955.306-1.487 7.083-7.083a1 1 0 0 0-1.169-1.593L6.745 12.554 3.02 11.191 20.999 4Z"/></svg> </a><a href="https://discord.gg/VcWpRFBq6j" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Discord</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.26 20.26 0 0 0 .11 18.09l.02.02a19.9 19.9 0 0 0 6.04 3.03l.04-.02a14.24 14.24 0 0 0 1.23-2.03.08.08 0 0 0-.05-.07 13.1 13.1 0 0 1-1.9-.92.08.08 0 0 1 .02-.1 10.2 10.2 0 0 0 .41-.31h.04a14.2 14.2 0 0 0 12.1 0l.04.01a9.63 9.63 0 0 0 .4.32.08.08 0 0 1-.03.1 12.29 12.29 0 0 1-1.9.91.08.08 0 0 0-.02.1 15.97 15.97 0 0 0 1.27 2.01h.04a19.84 19.84 0 0 0 6.03-3.05v-.03a20.12 20.12 0 0 0-3.57-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.22 0 2.18 1.1 2.16 2.42 0 1.34-.94 2.42-2.16 2.42Z"/></svg> </a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg>  <select value="auto" autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">Dark</option><option value="light" class="astro-4yphtoen">Light</option><option value="auto" selected class="astro-4yphtoen">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg>  </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script>   </div>  </div> </div> </div> </nav> <div class="main-frame astro-vrdttmbt">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-67yu43on"> <aside class="right-sidebar-container astro-67yu43on"> <div class="right-sidebar astro-67yu43on"> <div class="lg:sl-hidden astro-pb3aqygn"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-doynk5tl"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-doynk5tl"><details id="starlight__mobile-toc" class="astro-doynk5tl"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-doynk5tl"><div class="toggle sl-flex astro-doynk5tl">On this page<svg aria-hidden="true" class="caret astro-doynk5tl astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </div><span class="display-current astro-doynk5tl"></span></summary><div class="dropdown astro-doynk5tl"><ul class="isMobile astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#protocol-invariants-and-modular-isolation" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Protocol invariants and modular isolation</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#synthetic-market-identifiers-and-25-market-catalog" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Synthetic market identifiers and 25-market catalog</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#reference-25-market-launch-catalog" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">Reference 25-market launch catalog</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#bonded-5-of-7-threshold-oracle-sequentia-oracle-format-3" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Bonded 5-of-7 threshold oracle (sequentia-oracle Format 3)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#cross-margin-vaults-arca-vtxo-channels-and-256-bit-portfolio-math" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Cross-margin vaults, Arca VTXO channels, and 256-bit portfolio math</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#simplicity-covenants-contests-and-layer-1-bitcoin-collateral" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Simplicity covenants, contests, and Layer-1 Bitcoin collateral</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#mesh-integration-light-client-verification-and-security-summary" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Mesh integration, light-client verification, and security summary</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc><script type="module" src="/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C181hMzK.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-pb3aqygn"><div class="sl-container astro-pb3aqygn"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul class="astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#protocol-invariants-and-modular-isolation" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Protocol invariants and modular isolation</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#synthetic-market-identifiers-and-25-market-catalog" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Synthetic market identifiers and 25-market catalog</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#reference-25-market-launch-catalog" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">Reference 25-market launch catalog</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#bonded-5-of-7-threshold-oracle-sequentia-oracle-format-3" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Bonded 5-of-7 threshold oracle (sequentia-oracle Format 3)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#cross-margin-vaults-arca-vtxo-channels-and-256-bit-portfolio-math" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Cross-margin vaults, Arca VTXO channels, and 256-bit portfolio math</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#simplicity-covenants-contests-and-layer-1-bitcoin-collateral" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Simplicity covenants, contests, and Layer-1 Bitcoin collateral</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#mesh-integration-light-client-verification-and-security-summary" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Mesh integration, light-client verification, and security summary</span> </a>  </li> </ul> </nav></starlight-toc><script type="module" src="/_astro/TableOfContents.astro_astro_type_script_index_0_lang.CKWWgpjV.js"></script></div></div> </div> </aside> <div class="main-pane astro-67yu43on">  <main data-pagefind-body="true" lang="en" dir="ltr" class="astro-bguv2lll">    <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <h1 id="_top" class="astro-j6tvhyss">SeqDEX Perpetuals: cross-margined perpetual futures</h1>  <div class="sq-meta"> <span>For developers</span>  </div> </div> </div>  <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="sl-markdown-content"> <p>SeqDEX Perpetuals (<code dir="auto">seqdex/perp</code>) settles non-custodial, cross-margined perpetual futures across bilateral Arca VTXO state channels, 256-bit Simplicity portfolio covenants, a bonded <code dir="auto">5-of-7</code> <code dir="auto">sequentia-oracle</code> Format-3 quorum, and bridge-free Layer-1 Bitcoin Taproot collateral vaults.</p>
+<p>While SeqDEX Spot (<a href="/resources/seqdex-whitepaper/">SeqDEX protocol whitepaper</a>) settles asset ownership directly with zero price-oracle dependency, <code dir="auto">seqdex/perp</code> isolates external index attestation and portfolio margining strictly inside opt-in Simplicity vault covenants across <a href="https://github.com/ConcatenaLabs/seqdex"><code dir="auto">ConcatenaLabs/seqdex</code></a>, <a href="https://github.com/ConcatenaLabs/sequentia-contracts"><code dir="auto">ConcatenaLabs/sequentia-contracts</code></a>, <a href="https://github.com/ConcatenaLabs/sequentia-oracle"><code dir="auto">ConcatenaLabs/sequentia-oracle</code></a>, <a href="https://github.com/ConcatenaLabs/arca"><code dir="auto">ConcatenaLabs/arca</code></a>, and <a href="https://github.com/ConcatenaLabs/SWK"><code dir="auto">ConcatenaLabs/SWK</code></a>. An oracle halt or perpetuals market event can never impair spot settlement or Sequentia Layer-1 consensus.</p>
+<h2 id="protocol-invariants-and-modular-isolation">Protocol invariants and modular isolation</h2>
+<p>Six non-negotiable invariants govern every <code dir="auto">seqdex/perp</code> market, vault, and collateral rail:</p>
+<ol>
+<li><strong>Zero operator principal custody.</strong> Neither any <code dir="auto">seqdexd</code> relay, any order-book matcher, any Arca operator (<code dir="auto">arcad</code>), nor any Clearing Maker <code dir="auto">L</code> ever holds unilateral spending authority over trader margin or resting collateral. Every off-chain trade transitions a mutually co-signed Simplicity state tuple <code dir="auto">S_{e,k}</code> (<code dir="auto">state_seq = k</code>, bound to <code dir="auto">funding_epoch = e</code>); either party (or an optional <code dir="auto">2-of-3</code> delegated watchtower threshold key) can initiate Layer-1 exit, and <strong>any</strong> observer holding <code dir="auto">(S_{e,k'}, sig_T, sig_L)</code> with <code dir="auto">k' > k</code> can permissionlessly overwrite stale states on chain with zero spending key.</li>
+<li><strong>Physical UTXO solvency and explicit Auto-Deleveraging (ADL) bound.</strong> Every Cross-Margin Vault physically locks four explicit <code dir="auto">SETTLE_ASSET</code> (<code dir="auto">USDC</code> or <code dir="auto">USDT</code>) buckets obeying <code dir="auto">T_0 + L_0 + F_fee + B_rel = V_settle,total</code>: trader balance <code dir="auto">T_0</code>, <code dir="auto">L</code>’s dedicated <strong>Clearing Reserve Tranche</strong> <code dir="auto">L_0</code>, monotonically accrued staker fees <code dir="auto">F_fee</code>, and Layer-1 Bitcoin release bond <code dir="auto">B_rel</code>. Maximum net counterparty payout in any funding epoch is deterministically bounded by <code dir="auto">L_0</code> (exact per-vault ADL cap), replenished across epochs via atomic Arca VTXO splices and periodic tree rounds.</li>
+<li><strong>Bridge-free Layer-1 Bitcoin cross-margin.</strong> Parent-chain Bitcoin posted as cross-margin remains in a keyless (<code dir="auto">NUMS</code>-internal-key) Taproot UTXO directly on Bitcoin Layer 1 uniquely committing <code dir="auto">(VAULT_ID, PLEDGE_TOKEN_ASSET)</code> and tracked on Sequentia across <code dir="auto">SETTLE_ASSET</code> and <code dir="auto">SEQ</code> funding splices via a singleton 1-atom <code dir="auto">PLEDGE_TOKEN_ASSET</code> <code dir="auto">seqdex/btc-pledge-receipt</code> state machine whose permissionless irreversible credit and seizure expiry transitions open at Bitcoin anchor floors <code dir="auto">h_btc_longstop - 1,008</code> and <code dir="auto">h_btc_longstop - 288</code> via <code dir="auto">OP_CHECKANCHORHEIGHTVERIFY</code> (<code dir="auto">0xe7</code>, <a href="/specs/bitcoin-payment-proofs/">Bitcoin payment proofs</a>, submitted by party or watchtower daemons). Solvent traders reclaim their exact Layer-1 Bitcoin at dynamic mempool feerates via a Clearing-held release preimage <code dir="auto">t_rel</code> (or an unconditional <code dir="auto">CLTV</code> longstop), while uncured liquidation deficits trigger a <code dir="auto">5-of-7 + L</code> 64-byte <code dir="auto">SIGHASH_DEFAULT</code> (<code dir="auto">0x00</code>) single-input BIP-431 TRUC (<code dir="auto">nVersion = 3</code>) Bitcoin split with a <code dir="auto">144</code>-block <code dir="auto">CSV</code>-delayed trader surplus output and pure-Simplicity <code dir="auto">95%</code>-burn <code dir="auto">oracle_bond_v2</code> slashing on Sequentia against any unauthorized <code dir="auto">L_liquidate</code> BIP-341 <code dir="auto">TapSighash</code> signature.</li>
+<li><strong>Unbounded-safety higher-state contest and <code dir="auto">t_0</code>-root-locked liquidation.</strong> Any valid co-signed state with <code dir="auto">k' > k</code> replaces a stale state for <strong>all <code dir="auto">hop >= 0</code></strong> without any hard hop cutoff. Normal exits (<code dir="auto">hop = 0</code>) become eligible for finalization after <code dir="auto">120</code> Sequentia blocks and first honest corrections (<code dir="auto">hop = 1</code>) after <code dir="auto">&#x3C;= 180</code> blocks with <code dir="auto">$0</code> bond (subject to fresh quorum and open or halted session predicates); for <code dir="auto">hop >= 2</code> (saturating at <code dir="auto">esc = min(hop, 16)</code>), the submitter posts a refundable <code dir="auto">SETTLE_ASSET</code> supersession bond (<code dir="auto">$10 * 2^(esc - 2)</code> USD, refunded <code dir="auto">100%</code> to the winning <code dir="auto">S_{e,k_max}</code> submitter and flushed <code dir="auto">100%</code> to <code dir="auto">StakerFeeDrip</code> only if superseded). A companion 1-atom <code dir="auto">seqdex/contest-clock</code> UTXO tracks the monotonic <code dir="auto">MTP</code> time floor <code dir="auto">T_floor</code> without resetting the principal contest UTXO’s BIP-68 clock. On liquidations, all <code dir="auto">5</code> verified Format-3 <code dir="auto">markets_root</code> digests at block <code dir="auto">H_liq</code> (<code dir="auto">t = 0</code>) are committed into <code dir="auto">TapData</code>, evaluating any higher challenge state <code dir="auto">S_{e,k_max}</code> at <code dir="auto">t_0</code> and slashing <code dir="auto">L</code>’s pre-sized bond <code dir="auto">LIQ_BOND_ATOMS</code> to the trader if <code dir="auto">S_{e,k_max}</code> postdates <code dir="auto">t_0</code> or was solvent at <code dir="auto">t_0</code>.</li>
+<li><strong>BFT threshold bonded oracle freshness (<code dir="auto">5-of-7</code> median, quorum-anchored funding, majority flags).</strong> Simplicity covenants verify <code dir="auto">k = 5</code> of <code dir="auto">n = 7</code> distinct bonded Format-3 root attestations within pairwise <code dir="auto">Delta_sync &#x3C;= 120 s</code> and <code dir="auto">t_{r_i} >= T_floor</code>, co-spend and recreate all <code dir="auto">5</code> live 1-atom beacon UTXOs at even outputs <code dir="auto">vout[2, 4, 6, 8, 10]</code>, and evaluate the <code dir="auto">5</code>-sample median and <code dir="auto">>= 3-of-5</code> flag quorum (<code dir="auto">f &#x3C;= 2</code> arbitrary Byzantine safety; <code dir="auto">f_withhold + c_crash &#x3C;= 2</code> guaranteed liveness).</li>
+<li><strong>Asset neutrality and keyless staker yield.</strong> Traders never need to hold <code dir="auto">SEQ</code> to trade perpetuals, post margin, or pay Layer-1 fees. Protocol taker fees (<code dir="auto">2 bps</code> baseline taker, <code dir="auto">0 bps</code> maker) and <code dir="auto">20%</code> of liquidation penalties collected in <code dir="auto">SETTLE_ASSET</code> or auxiliary Sequentia collateral (<code dir="auto">80%</code> to Clearing Maker <code dir="auto">L</code>) flush directly into <a href="/swk/simplicity-covenants-and-templates/#staker-fee-drip-seqdexfee-drip-v1"><code dir="auto">seqdex/fee-drip</code></a> (<code dir="auto">StakerFeeDrip</code>, <code dir="auto">Delta_drip = 1,440</code> blocks), without diluting the Core-4 spot liquidity-mining pool (<code dir="auto">{BTC, SEQ, USDT, USDC}</code>).</li>
+</ol>
+<h2 id="synthetic-market-identifiers-and-25-market-catalog">Synthetic market identifiers and 25-market catalog</h2>
+<p>Following <code dir="auto">sequentia-oracle</code> Format 2 (<a href="/swk/simplicity-covenants-and-templates/">Simplicity descriptors and SeqDEX covenants</a>), every priced instrument (<code dir="auto">base</code> or <code dir="auto">quote</code>) is a 32-byte identifier:</p>
+<ul>
+<li><strong>Sequentia issued assets (<code dir="auto">SEQ</code>, <code dir="auto">USDC</code>, <code dir="auto">USDT</code>):</strong> Identified by their 32-byte Elements <code dir="auto">AssetId</code> in internal byte order (matching <code dir="auto">jet::current_asset()</code> and <code dir="auto">OP_INSPECTINPUTASSET</code> directly).</li>
+<li><strong>Non-asset synthetic units:</strong> Identified by tagged SHA-256 over the canonical ASCII unit string, <code dir="auto">UnitId(name) = SHA256(H_unit || H_unit || ASCII(name))</code> where <code dir="auto">H_unit = SHA256("Sequentia/oracle/unit")</code>, preserving <code dir="auto">UnitId("BTC") = 1ff5d76e...09b4</code> (<code dir="auto">1 atom = 10^-8 BTC</code>) and <code dir="auto">UnitId("USD") = 2c0b6e43...e367</code> (<code dir="auto">1 atom = 10^-8 USD</code>).</li>
+</ul>
+<p>Each perpetual market <code dir="auto">m</code> has a compact 16-bit index <code dir="auto">market_id: u16</code> (<code dir="auto">0 &#x3C;= market_id &#x3C; 256</code>) mapped bijectively at Merkle leaf index <code dir="auto">market_id</code> in <code dir="auto">MARKET_CATALOG_ROOT</code> (depth-8 Merkle root over <code dir="auto">77</code>-byte leaf preimages <code dir="auto">SHA256(0x00_1B || Theta_{m,76B})</code>, with unallocated slots <code dir="auto">0^32</code>) to a static <strong>76-byte</strong> market descriptor (<code dir="auto">2 + 32 + 32 + 1 + 2 + 2 + 2 + 2 + 1 = 76</code> bytes):</p>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.j8ofn.css"><script type="module" src="/_astro/ec.8zarh.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">Theta_m = (</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">market_id:        u16 LE,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">base_id:          [u8; 32],</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">quote_id:         [u8; 32],   // UnitId("USD")</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">d_m:              u8,         // 0..=12 (1 whole unit = 10^d_m base atoms)</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">imr_bps:          u16 LE,     // 1 &#x3C;= liq_pen_bps &#x3C; mmr_bps &#x3C; imr_bps &#x3C;= 5000</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">mmr_bps:          u16 LE,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">liq_pen_bps:      u16 LE,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">beta_closed_bps:  u16 LE,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">regime_class:     u8          // 0 = CRYPTO_24_7, 1 = SESSION_TRADFI, 2 = SESSION_ROLL_COMMODITY</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">)</span></div></div></code></pre><div class="copy"><button title="Copy to clipboard" data-copied="Copied!" data-code="Theta_m = (  market_id:        u16 LE,  base_id:          [u8; 32],  quote_id:         [u8; 32],   // UnitId(&#x22;USD&#x22;)  d_m:              u8,         // 0..=12 (1 whole unit = 10^d_m base atoms)  imr_bps:          u16 LE,     // 1 <= liq_pen_bps < mmr_bps < imr_bps <= 5000  mmr_bps:          u16 LE,  liq_pen_bps:      u16 LE,  beta_closed_bps:  u16 LE,  regime_class:     u8          // 0 = CRYPTO_24_7, 1 = SESSION_TRADFI, 2 = SESSION_ROLL_COMMODITY)"><div></div></button></div></figure></div>
+<details class="sq-deep"> <summary><span class="tag">Specification</span><span>Split- and dividend-adjusted equities and continuous-roll commodities</span></summary> <div class="body"><p>Because signed position sizes <code dir="auto">q_j</code> inside co-signed states <code dir="auto">S_{e,k}</code> remain constant between fills, corporate actions and monthly futures contract rolls are absorbed deterministically into the oracle unit definition so no artificial PnL jump occurs:</p><ul>
+<li><strong>Single-stock equities (<code dir="auto">EQ:&#x3C;TICKER>:v1</code>, <code dir="auto">d_m = 6</code> genesis-normalized total-return share units):</strong> Each oracle signer maintains the reduced positive rational factor <code dir="auto">Sigma_m(t) = A_m(t) / B_m(t)</code> (<code dir="auto">gcd(A_m, B_m) = 1</code>, initialized to <code dir="auto">1 / 1</code> at feed genesis):
+<ol>
+<li><em>Stock splits and reverse splits (<code dir="auto">N_new</code>-for-<code dir="auto">N_old</code> at ex-date open):</em> <code dir="auto">Sigma_m(t+) = Sigma_m(t-) * (N_new / N_old)</code>.</li>
+<li><em>Cash dividends (<code dir="auto">0 &#x3C; D_cash &#x3C; P_cum</code> at ex-dividend regular-session open, in exact <code dir="auto">10^-8 USD</code> atoms from the primary listing exchange notice):</em> <code dir="auto">Sigma_m(t+) = Sigma_m(t-) * P_cum / (P_cum - D_cash)</code> with <code dir="auto">I_fund,m</code> continuous across the ex-open leaf. Terminal corporate liquidations (<code dir="auto">D_cash >= P_cum</code>) or permanent delistings set <code dir="auto">FEED_HALTED = 1</code> and freeze <code dir="auto">(P_mark,m, P_twap60,m, I_fund,m)</code> permanently at the final pre-halt print so multi-asset portfolios continue settling cleanly.</li>
+<li><em>Signed half-away-from-zero rounding:</em> Defining <code dir="auto">round_half_away(u, v) = floor((2*u + v) / (2*v))</code> for <code dir="auto">u >= 0</code> and <code dir="auto">-floor((2*(-u) + v) / (2*v))</code> for <code dir="auto">u &#x3C; 0</code> (<code dir="auto">v > 0</code>), signers attest <code dir="auto">P_index,m(t) = max(1, round_half_away(P_exchange_atoms,m(t) * A_m(t), B_m(t)))</code>. User interfaces display whole-share price <code dir="auto">P_index,m / Sigma_m(t)</code> (<code dir="auto">10^-8 USD</code>) and whole-share quantity <code dir="auto">q_j * Sigma_m(t) / 10^d_m</code>. Broad indices (<code dir="auto">IDX:SP500:v1</code>, <code dir="auto">IDX:US100:v1</code>) track official spot indices directly (<code dir="auto">Sigma_m = 1</code>).</li>
+</ol>
+</li>
+<li><strong>Futures-referenced commodities (<code dir="auto">COM:WTI:v1</code>, <code dir="auto">COM:BRENT:v1</code>, <code dir="auto">COM:COPPER:v1</code>):</strong> Spot precious metals (<code dir="auto">COM:XAU:v1</code>, <code dir="auto">COM:XAG:v1</code>) track OTC spot directly. Futures-referenced markets follow a deterministic UTC continuous roll window across <code dir="auto">S_roll,total = 432,000</code> active open-session seconds (<code dir="auto">5</code> regular sessions) before the front-month expiry cutoff, with clamped progress <code dir="auto">s_hat(t_k) = clamp(s_open(t_k), 0, S_roll,total)</code> and rational weight <code dir="auto">w(t_k) = s_hat(t_k) / S_roll,total</code> advancing strictly while <code dir="auto">SESSION_OPEN == 1</code>:
+<ul>
+<li><em>Non-positive futures floor (<code dir="auto">P_floor = 10^6</code> atoms = <code dir="auto">$0.01</code>):</em> If <code dir="auto">F_1(t_k) &#x3C;= P_floor</code>, <code dir="auto">F_2(t_k) &#x3C;= P_floor</code>, or <code dir="auto">(S_roll,total - s_hat(t_k))*F_1(t_k) + s_hat(t_k)*F_2(t_k) &#x3C;= P_floor * S_roll,total</code>, signers freeze <code dir="auto">(P_mark,m, P_twap60,m, I_fund,m)</code> at the last unhalted leaf (or <code dir="auto">P_floor</code>) and set <code dir="auto">FEED_HALTED = 1</code>.</li>
+<li><em>Discrete-exact roll neutrality:</em> Otherwise, for <code dir="auto">w = s_hat / S_roll,total</code>, <code dir="auto">P_index,m(t_k; w) = round_half_away((S_roll,total - s_hat)*F_1(t_k) + s_hat*F_2(t_k), S_roll,total)</code>, and the common quorum-certified rounded mark roll step <code dir="auto">Delta_P_roll,m^QC(t_k)</code> is added directly to the same 60-second leaf’s funding integral increment <code dir="auto">I_fund,m</code> across all honest signers.</li>
+</ul>
+</li>
+</ul></div> </details>
+<h3 id="reference-25-market-launch-catalog">Reference 25-market launch catalog</h3>
+<table>
+<thead>
+<tr>
+<th align="right"><code dir="auto">market_id</code></th>
+<th>Symbol</th>
+<th>Canonical <code dir="auto">base</code> unit or asset</th>
+<th>Class and regime</th>
+<th align="right">Scale <code dir="auto">d_m</code></th>
+<th align="right">Max lev.</th>
+<th align="right"><code dir="auto">IMR</code> (<code dir="auto">bps</code>)</th>
+<th align="right"><code dir="auto">MMR</code> (<code dir="auto">bps</code>)</th>
+<th align="right"><code dir="auto">LiqPen</code> (<code dir="auto">bps</code>)</th>
+<th align="right">Closed collar <code dir="auto">beta_closed</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right"><code dir="auto">0</code></td>
+<td><code dir="auto">BTC-USD</code></td>
+<td><code dir="auto">UnitId("BTC")</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">8</code></td>
+<td align="right"><code dir="auto">40x</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">125</code></td>
+<td align="right"><code dir="auto">50</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">1</code></td>
+<td><code dir="auto">ETH-USD</code></td>
+<td><code dir="auto">UnitId("CRYPTO:ETH:v1")</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">8</code></td>
+<td align="right"><code dir="auto">25x</code></td>
+<td align="right"><code dir="auto">400</code></td>
+<td align="right"><code dir="auto">200</code></td>
+<td align="right"><code dir="auto">60</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">2</code></td>
+<td><code dir="auto">SOL-USD</code></td>
+<td><code dir="auto">UnitId("CRYPTO:SOL:v1")</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">3</code></td>
+<td><code dir="auto">SEQ-USD</code></td>
+<td><code dir="auto">AssetId(SEQ)</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">8</code></td>
+<td align="right"><code dir="auto">10x</code></td>
+<td align="right"><code dir="auto">1000</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">100</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">4</code></td>
+<td><code dir="auto">XRP-USD</code></td>
+<td><code dir="auto">UnitId("CRYPTO:XRP:v1")</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">5</code></td>
+<td><code dir="auto">HYPE-USD</code></td>
+<td><code dir="auto">UnitId("CRYPTO:HYPE:v1")</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">10x</code></td>
+<td align="right"><code dir="auto">1000</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">100</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">6</code></td>
+<td><code dir="auto">ZEC-USD</code></td>
+<td><code dir="auto">UnitId("CRYPTO:ZEC:v1")</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">8</code></td>
+<td align="right"><code dir="auto">10x</code></td>
+<td align="right"><code dir="auto">1000</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">100</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">7</code></td>
+<td><code dir="auto">DOGE-USD</code></td>
+<td><code dir="auto">UnitId("CRYPTO:DOGE:v1")</code></td>
+<td>Crypto (<code dir="auto">24/7</code>)</td>
+<td align="right"><code dir="auto">4</code></td>
+<td align="right"><code dir="auto">10x</code></td>
+<td align="right"><code dir="auto">1000</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">100</code></td>
+<td align="right"><code dir="auto">0</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">8</code></td>
+<td><code dir="auto">NVDA-USD</code></td>
+<td><code dir="auto">UnitId("EQ:NVDA:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">9</code></td>
+<td><code dir="auto">TSLA-USD</code></td>
+<td><code dir="auto">UnitId("EQ:TSLA:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">10</code></td>
+<td><code dir="auto">MSTR-USD</code></td>
+<td><code dir="auto">UnitId("EQ:MSTR:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">~15x</code></td>
+<td align="right"><code dir="auto">667</code></td>
+<td align="right"><code dir="auto">333</code></td>
+<td align="right"><code dir="auto">90</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">11</code></td>
+<td><code dir="auto">AAPL-USD</code></td>
+<td><code dir="auto">UnitId("EQ:AAPL:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">12</code></td>
+<td><code dir="auto">AMZN-USD</code></td>
+<td><code dir="auto">UnitId("EQ:AMZN:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">13</code></td>
+<td><code dir="auto">GOOGL-USD</code></td>
+<td><code dir="auto">UnitId("EQ:GOOGL:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">14</code></td>
+<td><code dir="auto">META-USD</code></td>
+<td><code dir="auto">UnitId("EQ:META:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">15</code></td>
+<td><code dir="auto">MSFT-USD</code></td>
+<td><code dir="auto">UnitId("EQ:MSFT:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">16</code></td>
+<td><code dir="auto">COIN-USD</code></td>
+<td><code dir="auto">UnitId("EQ:COIN:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">~15x</code></td>
+<td align="right"><code dir="auto">667</code></td>
+<td align="right"><code dir="auto">333</code></td>
+<td align="right"><code dir="auto">90</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">17</code></td>
+<td><code dir="auto">HOOD-USD</code></td>
+<td><code dir="auto">UnitId("EQ:HOOD:v1")</code></td>
+<td>Equity (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">~15x</code></td>
+<td align="right"><code dir="auto">667</code></td>
+<td align="right"><code dir="auto">333</code></td>
+<td align="right"><code dir="auto">90</code></td>
+<td align="right"><code dir="auto">500</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">18</code></td>
+<td><code dir="auto">SP500-USD</code></td>
+<td><code dir="auto">UnitId("IDX:SP500:v1")</code></td>
+<td>Index (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">40x</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">125</code></td>
+<td align="right"><code dir="auto">50</code></td>
+<td align="right"><code dir="auto">300</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">19</code></td>
+<td><code dir="auto">US100-USD</code></td>
+<td><code dir="auto">UnitId("IDX:US100:v1")</code></td>
+<td>Index (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">40x</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">125</code></td>
+<td align="right"><code dir="auto">50</code></td>
+<td align="right"><code dir="auto">300</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">20</code></td>
+<td><code dir="auto">XAU-USD</code></td>
+<td><code dir="auto">UnitId("COM:XAU:v1")</code></td>
+<td>Metal (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">25x</code></td>
+<td align="right"><code dir="auto">400</code></td>
+<td align="right"><code dir="auto">200</code></td>
+<td align="right"><code dir="auto">60</code></td>
+<td align="right"><code dir="auto">300</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">21</code></td>
+<td><code dir="auto">XAG-USD</code></td>
+<td><code dir="auto">UnitId("COM:XAG:v1")</code></td>
+<td>Metal (<code dir="auto">Session</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">300</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">22</code></td>
+<td><code dir="auto">WTI-USD</code></td>
+<td><code dir="auto">UnitId("COM:WTI:v1")</code></td>
+<td>Energy (<code dir="auto">Session+Roll</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">300</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">23</code></td>
+<td><code dir="auto">BRENT-USD</code></td>
+<td><code dir="auto">UnitId("COM:BRENT:v1")</code></td>
+<td>Energy (<code dir="auto">Session+Roll</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">20x</code></td>
+<td align="right"><code dir="auto">500</code></td>
+<td align="right"><code dir="auto">250</code></td>
+<td align="right"><code dir="auto">75</code></td>
+<td align="right"><code dir="auto">300</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">24</code></td>
+<td><code dir="auto">COPPER-USD</code></td>
+<td><code dir="auto">UnitId("COM:COPPER:v1")</code></td>
+<td>Metal (<code dir="auto">Session+Roll</code>)</td>
+<td align="right"><code dir="auto">6</code></td>
+<td align="right"><code dir="auto">~15x</code></td>
+<td align="right"><code dir="auto">667</code></td>
+<td align="right"><code dir="auto">333</code></td>
+<td align="right"><code dir="auto">90</code></td>
+<td align="right"><code dir="auto">300</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="bonded-5-of-7-threshold-oracle-sequentia-oracle-format-3">Bonded <code dir="auto">5-of-7</code> threshold oracle (<code dir="auto">sequentia-oracle</code> Format 3)</h2>
+<p>Each oracle signer <code dir="auto">r in {1..7}</code> signs one fixed <strong>110-byte Format-3 batch-root message</strong> per observation timestamp <code dir="auto">t</code> under <code dir="auto">TaggedHash("Sequentia/oracle/perp-root", msg_110B)</code>:</p>
+<table>
+<thead>
+<tr>
+<th align="right">Offset</th>
+<th align="right">Bytes</th>
+<th>Field</th>
+<th>Encoding and constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right"><code dir="auto">0</code></td>
+<td align="right"><code dir="auto">1</code></td>
+<td><code dir="auto">version</code></td>
+<td><code dir="auto">0x03</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">1</code></td>
+<td align="right"><code dir="auto">32</code></td>
+<td><code dir="auto">key</code></td>
+<td>Signer <code dir="auto">r</code> x-only BIP-340 public key</td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">33</code></td>
+<td align="right"><code dir="auto">4</code></td>
+<td><code dir="auto">time</code></td>
+<td>Unix timestamp in seconds (<code dir="auto">u32 LE</code>, <code dir="auto">time >= 500,000,000</code>)</td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">37</code></td>
+<td align="right"><code dir="auto">1</code></td>
+<td><code dir="auto">tree_depth</code></td>
+<td><code dir="auto">0x08</code> (fixed depth-8 Merkle tree, 256 leaves)</td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">38</code></td>
+<td align="right"><code dir="auto">32</code></td>
+<td><code dir="auto">markets_root</code></td>
+<td>Depth-8 Merkle root over signer <code dir="auto">r</code> market leaves at <code dir="auto">time</code></td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">70</code></td>
+<td align="right"><code dir="auto">8</code></td>
+<td><code dir="auto">seq_no</code></td>
+<td>Strictly monotonic signer observation sequence (<code dir="auto">u64 LE</code>)</td>
+</tr>
+<tr>
+<td align="right"><code dir="auto">78</code></td>
+<td align="right"><code dir="auto">32</code></td>
+<td><code dir="auto">beacon</code></td>
+<td>Signer <code dir="auto">r</code> current live beacon witness program (<code dir="auto">!= 0^32</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Each active market leaf at index <code dir="auto">market_id</code> (<code dir="auto">0..255</code>, unallocated slots <code dir="auto">0^32</code>, LSB-first internal nodes <code dir="auto">SHA256(0x01 || left_32B || right_32B)</code>) hashes an exact <strong>101-byte</strong> preimage (<code dir="auto">1 + 2 + 32 + 32 + 8 + 8 + 16 + 1 + 1 = 101</code> bytes):</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">leaf(m) = SHA256(</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">0x00_1B || market_id_u16_le || base_32B || quote_32B ||</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">  </span></span><span style="--0:#d6deeb;--1:#403f53">P_mark_u64_le || P_twap60_u64_le || I_fund_i128_le || d_m_u8 || flags_u8</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">)</span></div></div></code></pre><div class="copy"><button title="Copy to clipboard" data-copied="Copied!" data-code="leaf(m) = SHA256(  0x00_1B || market_id_u16_le || base_32B || quote_32B ||  P_mark_u64_le || P_twap60_u64_le || I_fund_i128_le || d_m_u8 || flags_u8)"><div></div></button></div></figure></div>
+<p>Simplicity reconstructs <code dir="auto">leaf(m)</code> directly from the authenticated <code dir="auto">MARKET_CATALOG_ROOT</code> opening <code dir="auto">Theta_m</code> and enforces <code dir="auto">1 &#x3C;= P_mark, P_twap60 &#x3C;= 10^16</code> (<code dir="auto">10^-8 USD</code> per <code dir="auto">10^d_m</code> base atoms), <code dir="auto">-10^20 * 2^32 &#x3C;= I_fund &#x3C;= +10^20 * 2^32</code> (<code dir="auto">2^-32 * 10^-8 USD</code> sub-atoms per <code dir="auto">10^d_m</code> base atoms, <code dir="auto">> 2,280</code> years of continuous headroom at maximum <code dir="auto">5 bps/h</code> funding), and <code dir="auto">flags</code> upper 6 bits <code dir="auto">== 0</code> (bit <code dir="auto">0</code> = <code dir="auto">SESSION_OPEN</code>, bit <code dir="auto">1</code> = <code dir="auto">FEED_HALTED</code>).</p>
+<details class="sq-deep"> <summary><span class="tag">Specification</span><span>5-of-7 quorum safety, output-2k beacon recreation, companion singletons, and 95%-burn slashing</span></summary> <div class="body"><ul>
+<li><strong><code dir="auto">5-of-7</code> BFT median and output-<code dir="auto">2k</code> beacons:</strong> Any Layer-1 transaction verifying a Format-3 bundle supplies <code dir="auto">5</code> strictly ascending signer indices <code dir="auto">1 &#x3C;= r_1 &#x3C; r_2 &#x3C; r_3 &#x3C; r_4 &#x3C; r_5 &#x3C;= 7</code>, verifies pairwise <code dir="auto">|t_{r_a} - t_{r_b}| &#x3C;= 120 s</code> and <code dir="auto">t_{r_i} >= T_floor</code>, checks <code dir="auto">5</code> <code dir="auto">jet::bip_0340_verify</code> signatures, and co-spends the <code dir="auto">5</code> live 1-atom signer beacons at inputs <code dir="auto">k in {1, 2, 3, 4, 5}</code> recreating identical <code dir="auto">(beacon_asset_{r_i}, 1 atom, 0x5120 || beacon_{r_i}, Nonce::Null)</code> outputs at <strong>even output indices <code dir="auto">vout[2, 4, 6, 8, 10]</code></strong> (each signer maintains <code dir="auto">>= 64</code> staggered beacon UTXOs rotated every <code dir="auto">180 s</code>). Over the <code dir="auto">5</code> verified leaves, Simplicity evaluates the <code dir="auto">5</code>-sample medians <code dir="auto">(P_mark,m*, P_twap60,m*, I_fund,m*)</code> and <code dir="auto">>= 3-of-5</code> flag quorums <code dir="auto">SESSION_OPEN_m*</code> and <code dir="auto">FEED_HALTED_m*</code> (unconditional safety against <code dir="auto">f &#x3C;= 2</code> Byzantine signers; guaranteed liveness for <code dir="auto">f_withhold + c_crash &#x3C;= 2</code>).</li>
+<li><strong>Companion singletons (<code dir="auto">VAULT_TOKEN_ASSET</code> and <code dir="auto">PLEDGE_TOKEN_ASSET</code>) and disjoint odd outputs:</strong>
+<ol>
+<li><em>Vault anchor and clock tokens (<code dir="auto">VAULT_TOKEN_ASSET</code>, <code dir="auto">contract_hash = 0^32</code>):</em> At root vault genesis (<code dir="auto">epoch = 0</code>, spending <code dir="auto">root_funding_outpoint_36B</code> at <code dir="auto">vin[0]</code>), <code dir="auto">vin[0]</code> issues exact <code dir="auto">2</code> explicit atoms (<code dir="auto">0</code> reissuance tokens): <code dir="auto">ANCHOR_TOKEN</code> resides in <code dir="auto">seqdex/principal-anchor(VAULT_ID)</code> at <code dir="auto">vout[1]</code> alongside the principal (<code dir="auto">perp-vault</code>, <code dir="auto">perp-contest</code>, or <code dir="auto">perp-liq-contest</code>) at <code dir="auto">vout[0]</code>, enforcing <code dir="auto">prev_outpoint(principal).txid == prev_outpoint(anchor).txid &#x26;&#x26; prev_outpoint(principal).vout == 0 &#x26;&#x26; prev_outpoint(anchor).vout == 1</code> on every spend and authenticating all companion co-spends; <code dir="auto">CLOCK_TOKEN</code> splits into <code dir="auto">seqdex/contest-clock</code> or <code dir="auto">seqdex/liq-init-clock</code> at <strong>odd index <code dir="auto">vout[3]</code></strong> during contests, while active auxiliary collaterals <code dir="auto">c in [0, C_max)</code> sit in <code dir="auto">seqdex/perp-aux-escrow</code> at <strong>odd indices <code dir="auto">vout[5 + 2c]</code></strong> (<code dir="auto">vout[5]</code>, <code dir="auto">vout[7]</code>), completely disjoint from <code dir="auto">BeaconScript</code> even outputs <code dir="auto">vout[2, 4, 6, 8, 10]</code>. On terminal closure, both atoms burn via <code dir="auto">(VAULT_TOKEN_ASSET, 2, OP_RETURN 0x6a)</code>.</li>
+<li><em>Per-pledge receipt token (<code dir="auto">PLEDGE_TOKEN_ASSET</code>, <code dir="auto">contract_hash = 0^32</code>):</em> Issued as exact <code dir="auto">1</code> explicit atom (<code dir="auto">0</code> reissuance tokens) from <code dir="auto">reg_outpoint_36B</code> at <code dir="auto">COOPERATIVE_REGISTER_BTC</code>, embedded directly in Bitcoin <code dir="auto">L_liquidate</code>, and held permanently inside <code dir="auto">seqdex/btc-pledge-receipt</code>.</li>
+<li><em>Time-floor ratchet and <code dir="auto">liq-init-clock</code> maturation:</em> Authorized keys (<code dir="auto">X_T</code>, <code dir="auto">X_L</code>, <code dir="auto">WT_QUORUM_T</code>, <code dir="auto">WT_QUORUM_L</code>) invoke <code dir="auto">BUMP_TIME_FLOOR(T_now)</code> (<code dir="auto">T_now >= T_floor + 600</code>, <code dir="auto">jet::check_lock_time(T_now)</code>) exclusively on <code dir="auto">contest-clock</code> (<code dir="auto">vout[3]</code>), leaving <code dir="auto">perp-contest</code> BIP-68 timers untouched. On liquidation initiation, <code dir="auto">CLOCK_TOKEN</code> enters <code dir="auto">liq-init-clock(VAULT_ID, e, min_t0, matured = 0)</code>: while <code dir="auto">matured == 0</code>, <code dir="auto">ABORT_STALE_LIQ</code> lets <code dir="auto">X_T</code> or <code dir="auto">WT_QUORUM_T</code> prove <code dir="auto">T_now > min_i(t_{r_i,t0}) + 7,200</code> and slash <code dir="auto">LIQ_BOND_ATOMS</code> to <code dir="auto">TRADER_SPK_HASH</code>, whereas permissionless <code dir="auto">MATURE_LIQ_CLOCK</code> checks <code dir="auto">jet::version() >= 2</code> and per-input <code dir="auto">jet::parse_sequence(jet::current_sequence()) == Some(Left(d))</code> with <code dir="auto">d >= 30</code> to set <code dir="auto">matured = 1</code>.</li>
+</ol>
+</li>
+<li><strong>Quorum-re-anchored funding (<code dir="auto">QuorumStepCert</code>) and closed-session / halted freeze:</strong> At each 60-second UTC step <code dir="auto">t_k = 60 * floor(t / 60)</code> (<code dir="auto">Delta_t_fund = 60 s</code>), while <code dir="auto">SESSION_OPEN == 1</code> and <code dir="auto">FEED_HALTED == 0</code>, each signer samples 5-second UTC sub-ticks <code dir="auto">u in {0..11}</code> in <code dir="auto">[t_k - 55, t_k]</code>, computes <code dir="auto">ImpactMid_m = (ImpactBid_m($10,000) + ImpactAsk_m($10,000)) / 2</code>, integer <code dir="auto">300 s</code> EMA premium <code dir="auto">p_{m,e8}(t_k)</code> in <code dir="auto">10^-8</code> rate units (<code dir="auto">alpha_ema = 1/60</code> over <code dir="auto">round_half_away((ImpactMid_m - P_index,m) * 10^8, P_index,m)</code>, reset to <code dir="auto">0</code> at <code dir="auto">SESSION_OPEN: 0 -> 1</code> with <code dir="auto">P_twap60,m</code> initialized to <code dir="auto">P_mark,m</code>), <code dir="auto">P_mark,m(t_k; w) = round_half_away(P_index,m(t_k; w) * (10^8 + clamp(p_{m,e8}(t_k), -2_000_000, +2_000_000)), 10^8)</code>, <code dir="auto">P_twap60,m(t_k) = round_half_away(sum_{u=0..11} P_mark,m(t_k - 5u), 12)</code>, and integer hourly base rate <code dir="auto">f_{base,e8,m}(t_k) = clamp(p_{m,e8}(t_k) + clamp(1250 - p_{m,e8}(t_k), -50_000, +50_000), -50_000, +50_000)</code> (<code dir="auto">r_{0,e8} = +1,250 = +0.125 bps/h</code>). Before stepping <code dir="auto">t_k</code>, <code dir="auto">>= 5</code> of <code dir="auto">7</code> signers co-sign a unique <code dir="auto">QuorumStepCert(t_{k-1})</code> (<code dir="auto">TAG = "Sequentia/oracle/perp-qc"</code>, dual-signing slashable; by quorum intersection <code dir="auto">5 + 5 - 7 = 3 > 2 = f</code>, at most one valid <code dir="auto">QuorumStepCert(t_{k-1})</code> can exist) committing <code dir="auto">(I_fund,m^QC(t_{k-1}), F_1,m^QC(t_{k-1}), F_2,m^QC(t_{k-1}), p_{m,e8}^QC(t_{k-1}), w_m^QC(t_{k-1}))</code>; if present, every honest signer steps <code dir="auto">I_fund,m^(r)(t_k) = I_fund,m^QC(t_{k-1}) + round_half_away(P_index,m(t_k) * f_{base,e8,m}(t_k) * 60 * 2^32, 3600 * 10^8) + Delta_P_roll,m^QC(t_k) * 2^32</code> with <code dir="auto">Delta_P_roll,m^QC(t_k) = P_mark(F_1^QC, F_2^QC, p^QC; w_m(t_k)) - P_mark(F_1^QC, F_2^QC, p^QC; w_m^QC(t_{k-1}))</code> (holding <code dir="auto">(w_m, I_fund,m)</code> unchanged if no <code dir="auto">QuorumStepCert(t_{k-1})</code> formed). Whenever <code dir="auto">SESSION_OPEN == 0</code> or <code dir="auto">FEED_HALTED == 1</code>, signers attest frozen <code dir="auto">(P_mark,last, P_twap60,last, I_fund,last)</code> so closed or halted markets never trigger regime-transition liquidations or block multi-asset portfolio settlement. Voluntary off-chain fills while <code dir="auto">SESSION_OPEN == 0</code> (<code dir="auto">FEED_HALTED == 0</code>; halted markets permit strictly risk-reducing closes only) execute inside <code dir="auto">beta_closed_bps</code> collars at <code dir="auto">2 * IMR</code> evaluated at <code dir="auto">worse(P_fill, P_close)</code>.</li>
+<li><strong>Pure-Simplicity <code dir="auto">95%</code>-burn <code dir="auto">oracle_bond_v2</code> slashing:</strong> Each signer locks <code dir="auto">B_oracle,r >= B_oracle,min</code> in <code dir="auto">oracle_bond_v2</code> (active quorum BTC admission capped at <code dir="auto">&#x3C;= 2 * min_r(B_oracle,r)</code> USD, below <code dir="auto">5 * 0.95 = 4.75 * B_oracle,min</code> burn). Any Format-3 root or <code dir="auto">QuorumStepCert</code> equivocation, or any <code dir="auto">jet::bip_0340_verify</code>-verified signature by <code dir="auto">key_r</code> over a BIP-341 <code dir="auto">TapSighash</code> digest <code dir="auto">H_tap</code> committing <code dir="auto">TapLeaf(0xc0, L_liquidate)</code> of the co-spent <code dir="auto">PLEDGE_TOKEN_ASSET</code> <code dir="auto">seqdex/btc-pledge-receipt</code> where <code dir="auto">receipt.status != CERTIFIED || hash_type != 0x00 || nVersion != 3 || nLockTime > receipt.h_btc_longstop - 288 || sha_prevouts != SHA256(btc_txid || btc_vout) || sha_amounts != SHA256(v_btc_sat_le8) || sha_scriptpubkeys != SHA256(0x225120 || q_vault_btc_32B) || sha_sequences != SHA256(0xfffffffd_le4) || spend_type != 0x02 || input_index != 0 || sha_outputs_or_single != receipt.expected_sha_outputs_32B</code> (zero <code dir="auto">0xe5</code> Bitcoin SPV proof needed!), burns <code dir="auto">floor(9500 * B / 10000)</code> (<code dir="auto">95%</code>) to <code dir="auto">OP_RETURN</code> <code dir="auto">0x6a</code> and pays <code dir="auto">5%</code> to the slasher.</li>
+</ul></div> </details>
+<h2 id="cross-margin-vaults-arca-vtxo-channels-and-256-bit-portfolio-math">Cross-margin vaults, Arca VTXO channels, and 256-bit portfolio math</h2>
+<p>A Cross-Margin Vault pairs <code dir="auto">TRADER_KEY</code> (<code dir="auto">X_T</code>) and <code dir="auto">CLEARING_KEY</code> (<code dir="auto">X_L</code>) under <code dir="auto">VAULT_ID = SHA256("SeqDEX/perp-vault" || genesis || root_funding_outpoint_36B)</code> and epoch static descriptor <code dir="auto">Gamma_vault(e)</code>. Active vault coins reside inside an <a href="/arca/covenant-trees-and-batches/">Arca</a> covenant tree (<code dir="auto">TapBranch(TapBranch(F_collab3, D), E_perp_vault(e))</code>), transitioning across deposits, withdrawals, and reserve splices via atomic epoch updates <code dir="auto">e -> e + 1</code> while keeping epoch <code dir="auto">e</code>’s pre-signed exit transaction valid until <code dir="auto">e + 1</code> confirms.</p>
+<p>Each off-chain state <code dir="auto">S_{e,k}</code> (<code dir="auto">state_seq = k</code>, signed by both <code dir="auto">X_T</code> and <code dir="auto">X_L</code> under <code dir="auto">TaggedHash("SeqDEX/perp-state", genesis || VAULT_ID || funding_epoch_u64_le || ser(S_{e,k}))</code>) commits:</p>
+<ol>
+<li><strong>Sequence and clock bounds:</strong> <code dir="auto">state_seq: u64 LE</code>, <code dir="auto">state_time_s: u32 LE</code> (<code dir="auto">>= 500,000,000</code>), and <code dir="auto">min_seq_height: u32 LE</code>.</li>
+<li><strong>Four-bucket <code dir="auto">SETTLE_ASSET</code> partition and realized carry:</strong> <code dir="auto">T_0 + L_0 + F_fee + B_rel = V_settle,total</code> (<code dir="auto">1 &#x3C;= V_settle,total</code> and <code dir="auto">V_settle,total + sum_{c=0..C_max-1} aux_bal_c + LIQ_BOND_ATOMS + 2 * ceil(163_840 * 10^8 / S_settle) + 10^12 &#x3C;= MAX_MONEY_SEQ &#x3C; 2^63</code> so every <code dir="auto">hop >= 0</code> bond replacement, auxiliary output, and slash output fits <code dir="auto">CheckTransaction</code>’s cross-asset <code dir="auto">nValueOutExplicit &#x3C;= MAX_MONEY_SEQ</code> ceiling, <code dir="auto">S_settle = 10^(8 - dec(A_settle)) in {1, 100}</code>, <code dir="auto">F_fee >= committed_fee_floor</code>, taker fills enforcing <code dir="auto">Delta_F_fee >= floor(N_fill,atoms * FEE_BPS / 10,000)</code> at baseline <code dir="auto">FEE_BPS = 2</code> and maker fills <code dir="auto">Delta_F_fee >= 0</code>), signed <code dir="auto">realized_pnl_usd</code> (<code dir="auto">r_pnl: i128 LE</code>, bounded in <code dir="auto">[-10^18, +10^18]</code> in <code dir="auto">10^-8 USD</code> atoms and preserved across splices unless settled), and <code dir="auto">last_aux_prices_usd[0..C_max]</code> (<code dir="auto">u64 LE</code> in <code dir="auto">[1, 10^16]</code>).</li>
+<li><strong>Auxiliary and Bitcoin collateral descriptor (<code dir="auto">PledgeStatic</code>):</strong> Up to <code dir="auto">C_max = 2</code> explicit Sequentia collateral balances <code dir="auto">aux_bal[c]</code> (<code dir="auto">dec_c == d_{m(c)} &#x3C;= 12</code> verified against <code dir="auto">MARKET_CATALOG_ROOT</code>) and optional <code dir="auto">btc_pledge</code> (<code dir="auto">init = 9000 bps</code>, <code dir="auto">maint = 9500 bps</code>, decoupled from <code dir="auto">funding_epoch</code> so <code dir="auto">USDC</code> or <code dir="auto">SEQ</code> splices re-bind an <code dir="auto">ACTIVE</code> receipt to <code dir="auto">e + 1</code> with zero Bitcoin Layer-1 transaction).</li>
+<li><strong>Sorted open position vector (<code dir="auto">0 &#x3C;= M_active &#x3C;= 16</code>, strictly ascending <code dir="auto">market_id</code>):</strong> Tuples <code dir="auto">(market_id: u16, q_j: i64, P_entry_j: u64, I_entry_j: i128)</code> with <code dir="auto">0 &#x3C; |q_j| &#x3C;= 10^16</code>, <code dir="auto">1 &#x3C;= P_entry_j &#x3C;= 10^16</code>, and <code dir="auto">|I_entry_j| &#x3C;= 10^20 * 2^32</code>.</li>
+</ol>
+<details class="sq-deep"> <summary><span class="tag">Specification</span><span>Exact i256 portfolio equity and dual-price liquidation predicate</span></summary> <div class="body"><p>Given verified <code dir="auto">5-of-7</code> medians <code dir="auto">(P_m*, I_m*)</code>, Simplicity computes position notional and signed PnL in <code dir="auto">10^-8 USD</code> reference atoms without <code dir="auto">i256</code> overflow (aggregate PnL magnitude <code dir="auto">&#x3C; 2^159 &#x3C;&#x3C; 2^255 - 1</code>):</p><div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">N_j(P_m*)          = floor((|q_j| * P_m* + 10^d_m - 1) / 10^d_m)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">Delta_Pi_j(P*, I*) = div_floor(q_j * ((P_m* - P_entry,j) * 2^32 - (I_m* - I_entry,j)), 10^d_m * 2^32)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">Delta_Pi_total,usd = r_pnl + sum_{j=0..M_active-1} Delta_Pi_j(P_{m_j}*, I_{m_j}*)</span></div></div></code></pre><div class="copy"><button title="Copy to clipboard" data-copied="Copied!" data-code="N_j(P_m*)          = floor((|q_j| * P_m* + 10^d_m - 1) / 10^d_m)Delta_Pi_j(P*, I*) = div_floor(q_j * ((P_m* - P_entry,j) * 2^32 - (I_m* - I_entry,j)), 10^d_m * 2^32)Delta_Pi_total,usd = r_pnl + sum_{j=0..M_active-1} Delta_Pi_j(P_{m_j}*, I_{m_j}*)"><div></div></button></div></figure></div><p>With <code dir="auto">btc_credit_active = (receipt.status == ACTIVE &#x26;&#x26; receipt.credit_expired == 0)</code> when <code dir="auto">btc_pledge.registered == 1</code> (else <code dir="auto">0</code>), <code dir="auto">eff_imr_bps_{m_j} = 2 * imr_bps_{m_j}</code> when <code dir="auto">SESSION_OPEN_{m_j}* == 0</code> (else <code dir="auto">imr_bps_{m_j}</code>), and weight mode <code dir="auto">omega in {init, maint, raw}</code> (where <code dir="auto">w_c(raw) = w_btc(raw) = 10,000 bps</code>), weighted collateral and portfolio equity are:</p><div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">C_usd(omega) = T_0 * S_settle</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">             </span></span><span style="--0:#d6deeb;--1:#403f53">+ sum_{c=0..C_max-1} floor(aux_bal_c * P_{m(c)}* * w_c(omega) / (10^d_{m(c)} * 10_000))</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">             </span></span><span style="--0:#d6deeb;--1:#403f53">+ btc_credit_active * floor(V_btc,sat * P_BTC* * w_btc(omega) / (10^8 * 10_000))</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">E_port(omega, P*, I*) = C_usd(omega) + Delta_Pi_total,usd</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">IM(S_{e,k}, P*)       = sum_j ceil(N_j(P_{m_j}*) * eff_imr_bps_{m_j} / 10_000)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">MM(S_{e,k}, P*)       = sum_j ceil(N_j(P_{m_j}*) * mmr_bps_{m_j} / 10_000)</span></div></div></code></pre><div class="copy"><button title="Copy to clipboard" data-copied="Copied!" data-code="C_usd(omega) = T_0 * S_settle             + sum_{c=0..C_max-1} floor(aux_bal_c * P_{m(c)}* * w_c(omega) / (10^d_{m(c)} * 10_000))             + btc_credit_active * floor(V_btc,sat * P_BTC* * w_btc(omega) / (10^8 * 10_000))E_port(omega, P*, I*) = C_usd(omega) + Delta_Pi_total,usdIM(S_{e,k}, P*)       = sum_j ceil(N_j(P_{m_j}*) * eff_imr_bps_{m_j} / 10_000)MM(S_{e,k}, P*)       = sum_j ceil(N_j(P_{m_j}*) * mmr_bps_{m_j} / 10_000)"><div></div></button></div></figure></div><ul>
+<li><strong>Off-chain admission gate:</strong> Requires <code dir="auto">FEED_HALTED* == 0</code> on any position whose exposure increases or reverses (strictly risk-reducing closes <code dir="auto">|q'_j| &#x3C; |q_j|</code> with unchanged sign or <code dir="auto">q'_j == 0</code> remain permitted on <code dir="auto">FEED_HALTED* == 1</code>), <code dir="auto">E_port(init, P_mark*, I_fund*) >= IM(S_{e,k+1}, P_mark*)</code> on risk-increasing fills, <code dir="auto">C_usd(raw) &#x3C;= 10 * LIQ_BOND_ATOMS * S_settle</code>, and <code dir="auto">max(0, Delta_Pi_total,usd) &#x3C;= 0.80 * L_0 * S_settle</code>.</li>
+<li><strong>On-chain dual-price liquidation predicate (<code dir="auto">IsLiquidatable</code>):</strong> Evaluates <code dir="auto">true</code> iff <strong>both</strong> <code dir="auto">E_port(maint, P_mark*, I_fund*) &#x3C; MM(S_{e,k}, P_mark*)</code> and <code dir="auto">E_port(maint, P_twap60*, I_fund*) &#x3C; MM(S_{e,k}, P_twap60*)</code>.</li>
+</ul></div> </details>
+<h2 id="simplicity-covenants-contests-and-layer-1-bitcoin-collateral">Simplicity covenants, contests, and Layer-1 Bitcoin collateral</h2>
+<p>Every <code dir="auto">seqdex/perp</code> Simplicity (<code dir="auto">0xbe</code>) covenant (<code dir="auto">perp-vault</code>, <code dir="auto">perp-contest</code>, <code dir="auto">perp-liq-contest</code>, <code dir="auto">principal-anchor</code>, <code dir="auto">perp-aux-escrow</code>, <code dir="auto">contest-clock</code>, <code dir="auto">liq-init-clock</code>, <code dir="auto">btc-pledge-receipt</code>, <code dir="auto">SolventReleaseEscrow</code>, and <code dir="auto">oracle_bond_v2</code>) enforces <code dir="auto">VerifyExplicitClean</code> on every inspected input and output: no Taproot annex, zero asset issuance or reissuance (except epoch-<code dir="auto">0</code> <code dir="auto">2</code>-atom <code dir="auto">VAULT_TOKEN_ASSET</code> and <code dir="auto">COOPERATIVE_REGISTER_BTC</code> <code dir="auto">1</code>-atom <code dir="auto">PLEDGE_TOKEN_ASSET</code>, each with <code dir="auto">0</code> reissuance tokens and <code dir="auto">contract_hash = 0^32</code>), explicit assets and values with <code dir="auto">Nonce::Null</code>, and per-input BIP-68 relative height locks via <code dir="auto">jet::version() >= 2</code> and <code dir="auto">jet::parse_sequence(jet::current_sequence()) == Some(Left(d))</code> (never transaction-wide lock-distance jets).</p>
+<table>
+<thead>
+<tr>
+<th>Covenant path</th>
+<th>Authorization and timing</th>
+<th>State transition and conservation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="auto">COOPERATIVE_CLOSE_OR_ROLL</code></strong></td>
+<td><code dir="auto">X_T</code> + <code dir="auto">X_L</code> (<code dir="auto">sig_all_hash</code>) + <code dir="auto">ANCHOR_TOKEN</code> + <code dir="auto">(S_{e,k_close}, sig_T, sig_L)</code>; <code dir="auto">0</code> blocks, <strong>no oracle</strong></td>
+<td>Refunds any <code dir="auto">challenger_bond_bal</code>, enforces <code dir="auto">next_epoch.F_fee + flushed_S_drip == S_{e,k_close}.F_fee</code> (<code dir="auto">next_epoch.F_fee == 0</code> on terminal close), preserves <code dir="auto">r_pnl</code> unless settled, carries or burns <code dir="auto">VAULT_TOKEN_ASSET</code>, and re-binds or releases any existing <code dir="auto">PLEDGE_TOKEN_ASSET</code> receipt</td>
+</tr>
+<tr>
+<td><strong><code dir="auto">COOPERATIVE_REGISTER_BTC</code></strong></td>
+<td><code dir="auto">X_T</code> + <code dir="auto">X_L</code> on <code dir="auto">perp-vault</code> (<code dir="auto">vin[0] = reg_outpoint_36B</code>) + <code dir="auto">ANCHOR_TOKEN</code> + <code dir="auto">5-of-7</code> initial BTC price (<code dir="auto">b_rel_min_atoms</code>) + <code dir="auto">0xc4</code> SPV input (<code dir="auto">0xe5</code> + <code dir="auto">0xe6</code> + <code dir="auto">&#x3C;h_fund + 5> 0xe7</code>, <code dir="auto">SQP1</code> <code dir="auto">SHA256(PledgeStatic)</code>)</td>
+<td>Issues exact <code dir="auto">1</code> explicit atom (<code dir="auto">0</code> reissuance tokens, <code dir="auto">contract_hash = 0^32</code>) of <code dir="auto">PLEDGE_TOKEN_ASSET</code>, verifies <code dir="auto">Q_vault_btc</code> Taproot derivation from <code dir="auto">NUMS</code> and <code dir="auto">{L_reclaim, {L_liquidate, L_longstop}}</code>, and locks <code dir="auto">PLEDGE_TOKEN_ASSET</code> into <code dir="auto">seqdex/btc-pledge-receipt(..., status = ACTIVE)</code></td>
+</tr>
+<tr>
+<td><strong><code dir="auto">INITIATE_EXIT(S_{e,k})</code></strong></td>
+<td><code dir="auto">(sig_T, sig_L)</code> on <code dir="auto">S_{e,k}</code> + <code dir="auto">ANCHOR_TOKEN</code> + tx sig by <code dir="auto">X_T</code>/<code dir="auto">WT_QUORUM_T</code> or <code dir="auto">X_L</code>/<code dir="auto">WT_QUORUM_L</code> + <code dir="auto">jet::check_lock_time(T_init)</code> (<code dir="auto">hop = 0</code>, <code dir="auto">120</code> blocks)</td>
+<td>Emits <code dir="auto">perp-contest</code> at <code dir="auto">vout[0]</code>, <code dir="auto">ANCHOR_TOKEN</code> at <code dir="auto">vout[1]</code>, <code dir="auto">CLOCK_TOKEN</code> <code dir="auto">contest-clock</code> (<code dir="auto">T_floor = max(state_time_s, T_init)</code>) at <code dir="auto">vout[3]</code>, and active <code dir="auto">perp-aux-escrow</code> at <code dir="auto">vout[5 + 2c]</code></td>
+</tr>
+<tr>
+<td><strong><code dir="auto">CHALLENGE_HIGHER_STATE(S_{e,k'})</code></strong></td>
+<td>Keyless submission of valid <code dir="auto">(X_T, X_L)</code>-signed <code dir="auto">S_{e,k'}</code> with <strong><code dir="auto">k' > k</code> for all <code dir="auto">hop >= 0</code></strong> (<code dir="auto">60</code> blocks and <code dir="auto">$0</code> bond at <code dir="auto">hop = 1</code>; <code dir="auto">30</code> blocks and refundable <code dir="auto">$10 * 2^(min(hop,16)-2)</code> bond at <code dir="auto">hop >= 2</code>)</td>
+<td>Slashes <code dir="auto">100%</code> of any superseded challenger bond to <code dir="auto">StakerFeeDrip</code> (<code dir="auto">S_drip</code>) and records <code dir="auto">(new_bond, submitter_spk_hash)</code> to be refunded <code dir="auto">100%</code> to the winning <code dir="auto">S_{e,k_max}</code> submitter upon settlement</td>
+</tr>
+<tr>
+<td><strong><code dir="auto">INITIATE_LIQUIDATION</code> &#x26; <code dir="auto">LIQUIDATE_DURING_CONTEST</code></strong></td>
+<td><code dir="auto">X_L</code> or <code dir="auto">WT_QUORUM_L</code> + <code dir="auto">ANCHOR_TOKEN</code> + <code dir="auto">jet::check_lock_time(T_init)</code> (<code dir="auto">T_init >= 500,000,000</code>) + <code dir="auto">LIQ_BOND_ATOMS</code> + fresh <code dir="auto">5-of-7</code> <code dir="auto">O_{t0}</code> (<code dir="auto">5</code> beacons at <code dir="auto">vout[2, 4, 6, 8, 10]</code>) + (on <code dir="auto">INITIATE_LIQUIDATION</code>: <code dir="auto">(sig_T, sig_L)</code> on <code dir="auto">S_{e,k}</code> and <code dir="auto">t_{r_i} >= max(state_time_s, T_init)</code>; on <code dir="auto">LIQUIDATE_DURING_CONTEST</code>: co-spent <code dir="auto">contest-clock</code> with <code dir="auto">t_{r_i} >= max(clock.T_floor, state_time_s, T_init)</code> and preserved challenger bond) + (<code dir="auto">PLEDGE_TOKEN_ASSET</code> receipt co-spend if <code dir="auto">registered == 1</code>) satisfying <code dir="auto">IsLiquidatable</code> at <code dir="auto">t = 0</code></td>
+<td>Locks all <code dir="auto">5</code> <code dir="auto">Roots_{t0}</code> (<code dir="auto">185 B</code>) and <code dir="auto">btc_credit_active_t0</code> inside <code dir="auto">perp-liq-contest</code> at <code dir="auto">vout[0]</code>, <code dir="auto">ANCHOR_TOKEN</code> at <code dir="auto">vout[1]</code>, <code dir="auto">liq-init-clock(..., matured=0)</code> at <code dir="auto">vout[3]</code>, and recreated <code dir="auto">perp-aux-escrow</code> at <code dir="auto">vout[5 + 2c]</code></td>
+</tr>
+<tr>
+<td><strong><code dir="auto">RESOLVE_LIQUIDATION_CONTEST</code> &#x26; <code dir="auto">LIQ_WITHHOLD_TIMEOUT</code></strong></td>
+<td><code dir="auto">RESOLVE_LIQUIDATION_CONTEST</code>: per-input BIP-68 quiet window (<code dir="auto">60</code> blocks at <code dir="auto">hop &#x3C;= 1</code>, <code dir="auto">30</code> blocks at <code dir="auto">hop >= 2</code>) + <code dir="auto">ANCHOR_TOKEN</code> + <code dir="auto">liq-init-clock</code> (<code dir="auto">matured == 1</code> or <code dir="auto">d >= 30</code>), evaluating <code dir="auto">IsLiquidatable_t0(S_{e,k_max}, O_{t0}*)</code> against <code dir="auto">Roots_{t0}</code> and locked <code dir="auto">btc_credit_active_t0</code>. <code dir="auto">LIQ_WITHHOLD_TIMEOUT</code>: per-input BIP-68 <code dir="auto">d >= 180</code> blocks on <code dir="auto">perp-liq-contest</code> (zero oracle) if <code dir="auto">Roots_{t0}</code> openings are withheld</td>
+<td><strong>Branch A &#x26; <code dir="auto">LIQ_WITHHOLD_TIMEOUT</code></strong> (<code dir="auto">state_time_s > min_i(t_{r_i,t0})</code>, <code dir="auto">IsLiquidatable_t0 == false</code>, or <code dir="auto">d >= 180</code> withholding timeout): refunds any <code dir="auto">challenger_bond_bal</code>, slashes <code dir="auto">100%</code> of <code dir="auto">LIQ_BOND_ATOMS</code> to <code dir="auto">TRADER_SPK_HASH</code>, and transitions to <code dir="auto">perp-contest(..., hop=1)</code>. <strong>Branch B</strong> (valid liquidation at <code dir="auto">t_0</code>): burns <code dir="auto">VAULT_TOKEN_ASSET</code> and executes the four-bucket waterfall at <code dir="auto">(P_mark,t0*, I_fund,t0*)</code> with <code dir="auto">B_liq,ret = LIQ_BOND_ATOMS</code></td>
+</tr>
+<tr>
+<td><strong><code dir="auto">FINALIZE_EXIT(O_t)</code> &#x26; <code dir="auto">ORACLE_HALT_RECOVER</code></strong></td>
+<td><code dir="auto">FINALIZE_EXIT</code>: matured <code dir="auto">perp-contest</code> (<code dir="auto">120</code>/<code dir="auto">60</code>/<code dir="auto">30</code> blocks) + fresh <code dir="auto">5-of-7</code> <code dir="auto">O_t</code> (<code dir="auto">SESSION_OPEN* == 1 || FEED_HALTED* == 1</code> on open positions). <code dir="auto">ORACLE_HALT_RECOVER</code>: contest-age fallback at <code dir="auto">d >= 7,200</code> blocks (<code dir="auto">~5</code> days, zero oracle, pre-empted whenever a live quorum settles earlier)</td>
+<td>Refunds <code dir="auto">challenger_bond_bal</code>, burns <code dir="auto">(VAULT_TOKEN_ASSET, 2, OP_RETURN 0x6a)</code>, and executes the deterministic four-bucket seniority waterfall with <code dir="auto">B_liq,ret = 0</code> (<code dir="auto">ORACLE_HALT_RECOVER</code> sets <code dir="auto">Delta_Pi_total,usd = r_pnl</code>, <code dir="auto">Lambda_target,usd = 0</code>, <code dir="auto">last_aux_prices_usd</code>, and <code dir="auto">RELEASED</code> BTC status)</td>
+</tr>
+</tbody>
+</table>
+<details class="sq-deep"> <summary><span class="tag">Specification</span><span>Deterministic four-bucket multi-asset seniority waterfall</span></summary> <div class="body"><p>Terminal settlements (<code dir="auto">FINALIZE_EXIT</code>, <code dir="auto">RESOLVE_LIQUIDATION_CONTEST</code> Branch B, and <code dir="auto">ORACLE_HALT_RECOVER</code>) partition <code dir="auto">SETTLE_ASSET</code>, auxiliary collaterals, and Layer-1 Bitcoin in two exact integer stages:</p><ol>
+<li><strong>Stage 1 (<code dir="auto">SETTLE_ASSET</code> senior PnL and junior liquidation penalty):</strong>
+<ul>
+<li>If <code dir="auto">Delta_Pi_total,usd >= 0</code>: <code dir="auto">Pi_plus = min(L_0, floor(Delta_Pi_total,usd / S_settle))</code>, <code dir="auto">T_1 = T_0 + Pi_plus</code>, <code dir="auto">L_1 = L_0 - Pi_plus</code>, <code dir="auto">D_sen,usd = 0</code>, and <code dir="auto">sigma_0 = 0</code>.</li>
+<li>If <code dir="auto">Delta_Pi_total,usd &#x3C; 0</code>: <code dir="auto">D_pnl,usd = -Delta_Pi_total,usd</code>, <code dir="auto">d_pnl,0 = min(T_0, ceil(D_pnl,usd / S_settle))</code>, <code dir="auto">T_1 = T_0 - d_pnl,0</code>, <code dir="auto">L_1 = L_0 + d_pnl,0</code>, <code dir="auto">D_sen,usd = max(0, D_pnl,usd - d_pnl,0 * S_settle)</code>, and ceiling slack <code dir="auto">sigma_0 = max(0, d_pnl,0 * S_settle - D_pnl,usd)</code>.</li>
+<li>Junior liquidation penalty (<code dir="auto">Lambda_target,usd = sum_j ceil(N_j(P_mark*) * liq_pen_bps_{m_j} / 10,000)</code> when liquidatable on <code dir="auto">FINALIZE_EXIT</code> or <code dir="auto">RESOLVE_LIQUIDATION_CONTEST</code> Branch B, else <code dir="auto">0</code>, with <code dir="auto">B_liq,ret = LIQ_BOND_ATOMS</code> on Branch B and <code dir="auto">0</code> on <code dir="auto">FINALIZE_EXIT</code> and <code dir="auto">ORACLE_HALT_RECOVER</code>): <code dir="auto">Lambda_rem,usd = max(0, Lambda_target,usd - sigma_0)</code>, <code dir="auto">p_settle = min(T_1, ceil(Lambda_rem,usd / S_settle))</code>, splitting <code dir="auto">p_drip = floor(2000 * p_settle / 10,000)</code> (<code dir="auto">20%</code>) to <code dir="auto">FEE_SCRIPT_HASH</code> (<code dir="auto">S_drip</code>) and <code dir="auto">p_ins = p_settle - p_drip</code> (<code dir="auto">80%</code>) to <code dir="auto">CLEARING_SPK_HASH</code>, with remaining junior deficit <code dir="auto">D_jun,usd = max(0, Lambda_rem,usd - p_settle * S_settle)</code>.</li>
+</ul>
+</li>
+<li><strong>Stage 2 (whole-atom auxiliary collateral sweep and Layer-1 Bitcoin receipt transition):</strong>
+<ul>
+<li>For each auxiliary asset <code dir="auto">c in [0, C_max)</code>:
+<ol>
+<li><em>Senior whole-atom allocation:</em> <code dir="auto">d_{c,sen} = min(aux_bal_c, ceil(D_sen,usd * 10^d_{m(c)} / P_{m(c)}*))</code> (<code dir="auto">100%</code> to <code dir="auto">CLEARING_SPK_HASH</code>), <code dir="auto">U_{c,sen} = floor(d_{c,sen} * P_{m(c)}* / 10^d_{m(c)})</code>, <code dir="auto">sigma_{c,sen} = max(0, U_{c,sen} - D_sen,usd)</code>, updating <code dir="auto">D_sen,usd &#x3C;- max(0, D_sen,usd - U_{c,sen})</code> and <code dir="auto">D_jun,usd &#x3C;- max(0, D_jun,usd - sigma_{c,sen})</code>.</li>
+<li><em>Junior whole-atom allocation:</em> From <code dir="auto">A_{c,rem} = aux_bal_c - d_{c,sen}</code>, sweep <code dir="auto">d_{c,jun} = min(A_{c,rem}, ceil(D_jun,usd * 10^d_{m(c)} / P_{m(c)}*))</code> (<code dir="auto">p_{c,drip} = floor(2000 * d_{c,jun} / 10,000)</code> (<code dir="auto">20%</code>) to <code dir="auto">S_drip</code>, <code dir="auto">d_{c,sen} + (d_{c,jun} - p_{c,drip})</code> to <code dir="auto">CLEARING_SPK_HASH</code>, and <code dir="auto">A_{c,rem} - d_{c,jun}</code> to <code dir="auto">TRADER_SPK_HASH</code>), updating <code dir="auto">D_jun,usd &#x3C;- max(0, D_jun,usd - floor(d_{c,jun} * P_{m(c)}* / 10^d_{m(c)}))</code> so only residual uncovered deficits carry to subsequent assets and Bitcoin.</li>
+</ol>
+</li>
+<li>For a registered Layer-1 Bitcoin pledge (<code dir="auto">s_raw = min(V_btc,sat, ceil((D_sen,usd + D_jun,usd) * 10^8 / P_BTC*))</code>, <code dir="auto">0</code> on <code dir="auto">ORACLE_HALT_RECOVER</code>):
+<ul>
+<li><strong>Case R (<code dir="auto">s_raw &#x3C; 330 sat</code> or <code dir="auto">receipt.seize_expired == 1</code> or <code dir="auto">ORACLE_HALT_RECOVER</code>):</strong> Transitions <code dir="auto">seqdex/btc-pledge-receipt</code> to <code dir="auto">status = RELEASED</code> and sweeps <code dir="auto">E_rel,out = B_rel</code> into <code dir="auto">SolventReleaseEscrow</code> (<code dir="auto">B_rel,to_L = 0</code>).</li>
+<li><strong>Case C (<code dir="auto">s_raw >= 330 sat</code> and <code dir="auto">receipt.seize_expired == 0</code>):</strong> Sets <code dir="auto">seize_sat = V_btc_sat</code> if <code dir="auto">V_btc,sat - s_raw &#x3C; 330 sat</code> else <code dir="auto">s_raw</code>, <code dir="auto">surplus_sat = V_btc,sat - seize_sat</code>, transitions <code dir="auto">seqdex/btc-pledge-receipt</code> to <code dir="auto">status = CERTIFIED(expected_sha_outputs_32B)</code> committing <code dir="auto">[(clearing_btc_spk, seize_sat)]</code> plus <code dir="auto">[(P2TR_CSV144(p_trader_btc_32B), surplus_sat)]</code> when <code dir="auto">surplus_sat >= 330</code>, and returns <code dir="auto">B_rel,to_L = B_rel</code> to <code dir="auto">CLEARING_SPK_HASH</code> (<code dir="auto">E_rel,out = 0</code>).</li>
+</ul>
+</li>
+<li><strong>Exact <code dir="auto">SETTLE_ASSET</code> conservation:</strong> Emits <code dir="auto">T_out = T_1 - p_settle</code>, <code dir="auto">L_out = L_1 + p_ins + B_liq,ret + B_rel,to_L</code>, <code dir="auto">F_drip,out = F_fee + p_drip</code>, and <code dir="auto">E_rel,out</code>, satisfying <code dir="auto">T_out + L_out + F_drip,out + E_rel,out = V_settle,total + B_liq,ret</code>.</li>
+</ul>
+</li>
+</ol></div> </details>
+<details class="sq-deep"> <summary><span class="tag">Specification</span><span>Bridge-free Layer-1 Bitcoin Taproot collateral vault (L1BtcMarginVault)</span></summary> <div class="body"><p>Parent-chain Bitcoin cross-margin (<code dir="auto">V_btc,sat >= 50,000 sat</code>) locks into keyless Bitcoin Taproot <code dir="auto">P2TR(NUMS, {L_reclaim, {L_liquidate, L_longstop}})</code> with <code dir="auto">h_fund + 4,320 &#x3C;= h_btc_longstop &#x3C;= h_fund + 4,608</code> Bitcoin blocks (<code dir="auto">~30</code> to <code dir="auto">32</code> days):</p><ul>
+<li><strong><code dir="auto">L_reclaim</code> (unilateral dynamic-feerate trader reclaim on Clearing-held release preimage <code dir="auto">t_rel</code>):</strong>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SHA256 &#x3C;H_rel_32B> OP_EQUALVERIFY &#x3C;P_trader_btc_32B> OP_CHECKSIG</span></div></div></code></pre><div class="copy"><button title="Copy to clipboard" data-copied="Copied!" data-code="OP_SHA256 <H_rel_32B> OP_EQUALVERIFY <P_trader_btc_32B> OP_CHECKSIG"><div></div></button></div></figure></div>
+Clearing Maker <code dir="auto">L</code> generates <code dir="auto">t_rel</code> (<code dir="auto">H_rel = SHA256(t_rel)</code>) and locks <code dir="auto">B_rel >= b_rel_min_atoms = ceil(max(100 * 10^8, ceil(1000 * V_btc,usd,init / 10_000)) / S_settle)</code> while <code dir="auto">ACTIVE</code>. On <code dir="auto">RELEASED</code> settlement, <code dir="auto">SolventReleaseEscrow</code> pays <code dir="auto">B_rel</code> to <code dir="auto">CLEARING_SPK_HASH</code> upon revelation of <code dir="auto">t_rel</code>, or <code dir="auto">100%</code> of <code dir="auto">B_rel</code> to <code dir="auto">TRADER_SPK_HASH</code> once per-input BIP-68 <code dir="auto">d >= 72</code> Sequentia blocks elapse (<code dir="auto">jet::version() >= 2</code> and <code dir="auto">jet::parse_sequence(jet::current_sequence()) == Some(Left(d))</code>).</li>
+<li><strong><code dir="auto">L_liquidate</code> (stack-verified <code dir="auto">5-of-7 + L</code> 64-byte <code dir="auto">SIGHASH_DEFAULT</code> <code dir="auto">0x00</code> seizure, BIP-431 TRUC <code dir="auto">nVersion = 3</code>):</strong>
+With witness stack bottom-to-top <code dir="auto">[sig_7, sig_6, sig_5, sig_4, sig_3, sig_2, sig_1, sig_L]</code> (<code dir="auto">sig_L</code> on top):
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">&#x3C;VAULT_ID_32B> OP_DROP &#x3C;PLEDGE_TOKEN_ASSET_32B> OP_DROP</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SIZE &#x3C;64> OP_EQUALVERIFY &#x3C;P_clearing_btc_32B> OP_CHECKSIGVERIFY</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE &#x3C;64> OP_EQUALVERIFY OP_ENDIF &#x3C;K_1_32B> OP_CHECKSIG</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE &#x3C;64> OP_EQUALVERIFY OP_ENDIF OP_SWAP &#x3C;K_2_32B> OP_CHECKSIGADD</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE &#x3C;64> OP_EQUALVERIFY OP_ENDIF OP_SWAP &#x3C;K_3_32B> OP_CHECKSIGADD</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE &#x3C;64> OP_EQUALVERIFY OP_ENDIF OP_SWAP &#x3C;K_4_32B> OP_CHECKSIGADD</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE &#x3C;64> OP_EQUALVERIFY OP_ENDIF OP_SWAP &#x3C;K_5_32B> OP_CHECKSIGADD</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE &#x3C;64> OP_EQUALVERIFY OP_ENDIF OP_SWAP &#x3C;K_6_32B> OP_CHECKSIGADD</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE &#x3C;64> OP_EQUALVERIFY OP_ENDIF OP_SWAP &#x3C;K_7_32B> OP_CHECKSIGADD</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">OP_5 OP_GREATERTHANOREQUAL</span></div></div></code></pre><div class="copy"><button title="Copy to clipboard" data-copied="Copied!" data-code="<VAULT_ID_32B> OP_DROP <PLEDGE_TOKEN_ASSET_32B> OP_DROPOP_SIZE <64> OP_EQUALVERIFY <P_clearing_btc_32B> OP_CHECKSIGVERIFYOP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE <64> OP_EQUALVERIFY OP_ENDIF <K_1_32B> OP_CHECKSIGOP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE <64> OP_EQUALVERIFY OP_ENDIF OP_SWAP <K_2_32B> OP_CHECKSIGADDOP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE <64> OP_EQUALVERIFY OP_ENDIF OP_SWAP <K_3_32B> OP_CHECKSIGADDOP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE <64> OP_EQUALVERIFY OP_ENDIF OP_SWAP <K_4_32B> OP_CHECKSIGADDOP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE <64> OP_EQUALVERIFY OP_ENDIF OP_SWAP <K_5_32B> OP_CHECKSIGADDOP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE <64> OP_EQUALVERIFY OP_ENDIF OP_SWAP <K_6_32B> OP_CHECKSIGADDOP_SWAP OP_SIZE OP_0NOTEQUAL OP_IF OP_SIZE <64> OP_EQUALVERIFY OP_ENDIF OP_SWAP <K_7_32B> OP_CHECKSIGADDOP_5 OP_GREATERTHANOREQUAL"><div></div></button></div></figure></div>
+Honest oracle signers co-sign a single-input (<code dir="auto">vin.len() == 1</code>) BIP-431 TRUC (<code dir="auto">nVersion = 3</code>, <code dir="auto">nSequence = 0xfffffffd</code>, <code dir="auto">nLockTime &#x3C;= h_btc_longstop - 288</code>, <code dir="auto">0</code> sat parent fee) Bitcoin transaction iff their local <code dir="auto">sequentiad</code> verifies both the single-atom <code dir="auto">0</code>-reissuance-token <code dir="auto">PLEDGE_TOKEN_ASSET</code> genesis from <code dir="auto">reg_outpoint_36B</code> (<code dir="auto">contract_hash = 0^32</code>) and a <code dir="auto">posfinal</code> Sequentia block (<code dir="auto">anchordepth >= 6</code>) holding <code dir="auto">seqdex/btc-pledge-receipt</code> in <code dir="auto">CERTIFIED(expected_sha_outputs_32B)</code> matching <code dir="auto">tx_btc.vout</code> (<code dir="auto">&#x3C;144> OP_CSV</code> on <code dir="auto">vout[1]</code> prevents third-party unconfirmed descendant pinning, giving <code dir="auto">L</code> exclusive <code dir="auto">1P1C</code> TRUC CPFP fee control via <code dir="auto">vout[0]</code>).</li>
+<li><strong><code dir="auto">L_longstop</code> and <code dir="auto">0xe7</code> anchor-height cutoffs:</strong>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">&#x3C;h_btc_longstop> OP_CHECKLOCKTIMEVERIFY OP_DROP &#x3C;P_trader_btc_32B> OP_CHECKSIG</span></div></div></code></pre><div class="copy"><button title="Copy to clipboard" data-copied="Copied!" data-code="<h_btc_longstop> OP_CHECKLOCKTIMEVERIFY OP_DROP <P_trader_btc_32B> OP_CHECKSIG"><div></div></button></div></figure></div>
+Permissionless <code dir="auto">0xe7</code> transitions on <code dir="auto">seqdex/btc-pledge-receipt</code> (submitted upon anchor-floor reachability by <code dir="auto">L</code>’s and <code dir="auto">T</code>’s watchtowers, respectively, with <code dir="auto">tx_btc.nLockTime &#x3C;= h_btc_longstop - 288</code> immediately mineable prior to longstop) irreversibly set <code dir="auto">credit_expired = 1</code> at Bitcoin anchor floor <code dir="auto">h_btc_longstop - 1,008</code> (<code dir="auto">~7</code> days before longstop) and both <code dir="auto">seize_expired = 1</code> and <code dir="auto">credit_expired = 1</code> at <code dir="auto">h_btc_longstop - 288</code> (<code dir="auto">~2</code> days before longstop).</li>
+</ul></div> </details>
+<h2 id="mesh-integration-light-client-verification-and-security-summary">Mesh integration, light-client verification, and security summary</h2>
+<ul>
+<li><strong>Gossipsub topics and atomic adaptor crossing:</strong> Clearing Makers advertise capacity, collateral tiers (<code dir="auto">USDC</code>, <code dir="auto">USDT</code>, <code dir="auto">SEQ</code>, Layer-1 <code dir="auto">BTC</code>), <code dir="auto">LIQ_BOND_ATOMS</code>, and fee rates on <code dir="auto">/seqdex/&#x3C;genesis>/perp/makers</code>, and stream quotes on <code dir="auto">/seqdex/&#x3C;genesis>/perp/&#x3C;market_id>/quotes</code>. When crossing two traders directly, <code dir="auto">L</code> links legs <code dir="auto">A</code> and <code dir="auto">B</code> with paired BIP-340 adaptor signatures <code dir="auto">(sig'_A, sig'_B)</code> under a shared adaptor secret <code dir="auto">t</code> so completing leg <code dir="auto">A</code> cryptographically reveals the signature for leg <code dir="auto">B</code>.</li>
+<li><strong>Multi-source light-client verification and watchtowers:</strong> <code dir="auto">SWK</code> clients verify 36-byte raw-header Bitcoin anchors, <code dir="auto">posfinproof</code> BLS12-381 finality proofs, and <code dir="auto">5-of-7</code> Format-3 oracle roots across <code dir="auto">M_SEQ >= 3</code> Sequentia endpoints and <code dir="auto">M_BTC >= 2</code> Bitcoin endpoints, replicating <code dir="auto">(VAULT_ID, e, S_{e,k}, sig_T, sig_L)</code> to <code dir="auto">N_comp >= 3</code> watchtower peers before acknowledging each fill.</li>
+<li><strong>Staker fee accrual (<code dir="auto">StakerFeeDrip</code>):</strong> Accrued <code dir="auto">pending_staker_fees</code> roll across Arca splices (<code dir="auto">committed_fee_floor</code> carried forward) until <code dir="auto">>= 1,441</code> atoms (<code dir="auto">Delta_drip + 1</code>), and flush in full (<code dir="auto">>= 1</code> atom, plus <code dir="auto">20%</code> of Sequentia-asset <code dir="auto">SETTLE_ASSET</code> and auxiliary liquidation penalties) into <code dir="auto">seqdex/fee-drip</code> on rollover or terminal settlement.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Adversarial scenario</th>
+<th>Protocol defence and consensus invariant</th>
+<th>Residual assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Matcher or <code dir="auto">arcad</code> censorship / offline</strong></td>
+<td>Pre-signed epoch-<code dir="auto">e</code> Arca VTXO exit into <code dir="auto">INITIATE_EXIT(S_{e,k_max})</code>; finalization-eligible after <code dir="auto">120</code> Seq blocks</td>
+<td>Sequentia and Bitcoin Layer-1 liveness + open or halted session (<a href="/arca/covenant-trees-and-batches/">Arca specification</a>)</td>
+</tr>
+<tr>
+<td><strong>Stale-state exit or drip-stall</strong></td>
+<td>Unbounded keyless <code dir="auto">k' > k</code> replacement (<code dir="auto">$0</code> bond at <code dir="auto">hop = 1</code>; refundable <code dir="auto">$10 * 2^(min(hop,16)-2)</code> bond slashed to <code dir="auto">S_drip</code> if superseded); <code dir="auto">2-of-3</code> watchtower initiation</td>
+<td><code dir="auto">>= 1</code> honest party or watchtower posts <code dir="auto">S_{e,k_max}</code> (<code dir="auto">$0</code> net cost to winner)</td>
+</tr>
+<tr>
+<td><strong>Underwater delay or bogus / withheld-root liquidation</strong></td>
+<td><code dir="auto">INITIATE_LIQUIDATION</code> locks all <code dir="auto">5</code> <code dir="auto">Roots_{t0}</code> at <code dir="auto">H_liq</code>; <code dir="auto">perp-liq-contest</code> (or <code dir="auto">LIQ_WITHHOLD_TIMEOUT</code> at <code dir="auto">d >= 180</code> blocks) slashes <code dir="auto">LIQ_BOND_ATOMS</code> (<code dir="auto">>= 10%</code> of collateral) to trader if <code dir="auto">S_{e,k_max}</code> is solvent, postdates <code dir="auto">t_0</code>, or <code dir="auto">Roots_{t0}</code> openings are withheld</td>
+<td>Watchtower or party posts within the <code dir="auto">60</code>/<code dir="auto">30</code>-block contest quiet window</td>
+</tr>
+<tr>
+<td><strong>Byzantine or offline oracle signers</strong></td>
+<td><code dir="auto">5-of-7</code> median, quorum-re-anchored funding, <code dir="auto">>= 3-of-5</code> flag quorum, dual-price trigger, and <code dir="auto">contest-clock</code> <code dir="auto">T_floor</code> ratchet (<code dir="auto">ORACLE_HALT_RECOVER</code> contest-age fallback after <code dir="auto">7,200</code> blocks)</td>
+<td>Safety: <code dir="auto">f &#x3C;= 2</code> Byzantine; liveness: <code dir="auto">f_withhold + c_crash &#x3C;= 2</code> (<code dir="auto">>= 5</code> of <code dir="auto">7</code> responsive honest signers; live quorum settles before <code dir="auto">7,200</code> blocks)</td>
+</tr>
+<tr>
+<td><strong>Closed-session or halted market</strong></td>
+<td>Frozen <code dir="auto">(P_mark,last, P_twap60,last, I_fund,last)</code> attested while <code dir="auto">SESSION_OPEN* == 0</code> or <code dir="auto">FEED_HALTED* == 1</code>; halted leaves settle without blocking remaining portfolio</td>
+<td>Voluntary off-chain closed-session trades require <code dir="auto">2 * IMR</code> inside <code dir="auto">beta_closed</code> collar</td>
+</tr>
+<tr>
+<td><strong>Layer-1 BTC pinning or unauthorized seizure</strong></td>
+<td><code dir="auto">L_liquidate</code> (64-byte <code dir="auto">0x00</code> <code dir="auto">5-of-7 + L</code>), signer TRUC v3 + <code dir="auto">CSV-144</code> surplus policy, permissionless <code dir="auto">0xe7</code> expiry transitions, and <code dir="auto">95%</code>-burn <code dir="auto">oracle_bond_v2</code> slashing</td>
+<td>Watchtower <code dir="auto">0xe7</code> transition liveness; <code dir="auto">4.75 * min_r(B_oracle,r)</code> burned exceeds <code dir="auto">2 * min_r(B_oracle,r)</code> active BTC admission cap</td>
+</tr>
+</tbody>
+</table> </div> <footer class="sl-flex astro-3yyafb3n"> <div class="meta sl-flex astro-3yyafb3n">   </div> <div class="pagination-links astro-u2l5gyhi" dir="ltr"> <a href="/swk/simplicity-covenants-and-templates" rel="prev" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg>  <span class="astro-u2l5gyhi"> Previous <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">Simplicity descriptors and SeqDEX covenants</span> </span> </a> <a href="/build/run-a-node" rel="next" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg>  <span class="astro-u2l5gyhi"> Next <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">Run a node</span> </span> </a> </div>   </footer>  </div> </div>   </main> </div> </div>  </div> </div>  </body></html>
